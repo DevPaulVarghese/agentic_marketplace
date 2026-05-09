@@ -1,17 +1,28 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import GenUICanvas from "@/components/GenUICanvas";
 import { CopilotChat } from "@copilotkit/react-ui";
 import { useCopilotAction, useCopilotReadable } from "@copilotkit/react-core";
 import { useCanvasStore } from "@/lib/canvas-store";
-import { Layers, Sparkles, Trash2 } from "lucide-react";
+import { Layers, Sparkles, Trash2, LayoutDashboard } from "lucide-react";
+import { CANVAS_EXAMPLES } from "@/lib/canvas-examples";
 import type { CanvasItem } from "@/lib/canvas-types";
 
 export default function CanvasPage() {
   const [showChat, setShowChat] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const { addItem, clearCanvas, items } = useCanvasStore();
+
+  useEffect(() => setMounted(true), []);
+
+  const loadExample = (index: number) => {
+    const example = CANVAS_EXAMPLES[index];
+    if (!example) return;
+    clearCanvas();
+    example.items.forEach((item) => addItem(item));
+  };
 
   useCopilotReadable({
     description: "Current canvas items and their positions",
@@ -109,17 +120,24 @@ export default function CanvasPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#020410] flex flex-col">
+    <div className="h-screen bg-[#020410] flex flex-col overflow-hidden">
       <Navbar />
 
       {/* Toolbar */}
       <div className="flex items-center justify-between px-6 py-3 border-b border-slate-800 bg-slate-900/50">
         <div className="flex items-center gap-3">
-          <Layers className="w-4 h-4 text-violet-400" />
+          <Layers className="w-4 h-4 text-white" />
           <span className="text-sm font-medium text-slate-200">Gen UI Canvas</span>
           <span className="text-xs text-slate-500 font-mono">{items.length} item{items.length !== 1 ? "s" : ""}</span>
         </div>
         <div className="flex items-center gap-2">
+          <button
+            onClick={() => loadExample(0)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs hover:border-white/50 hover:text-white transition-colors"
+          >
+            <LayoutDashboard className="w-3 h-3" />
+            Example: SaaS Dashboard
+          </button>
           <button
             onClick={clearCanvas}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-400 text-xs hover:border-red-500/50 hover:text-red-400 transition-colors"
@@ -129,7 +147,7 @@ export default function CanvasPage() {
           </button>
           <button
             onClick={() => setShowChat((v) => !v)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs hover:border-violet-500/60 transition-colors"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-xs hover:border-white/40 transition-colors"
           >
             <Sparkles className="w-3 h-3" />
             {showChat ? "Hide" : "Show"} AI
@@ -145,7 +163,7 @@ export default function CanvasPage() {
         </div>
 
         {/* Chat panel */}
-        {showChat && (
+        {mounted && showChat && (
           <div className="w-80 border-l border-slate-800 flex flex-col bg-slate-900/30">
             <CopilotChat
               instructions={`You are the Canvas AI — an agent that builds interactive UIs by placing components on an open-ended canvas.

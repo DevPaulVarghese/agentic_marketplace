@@ -67,13 +67,13 @@ export default function Dialog({
         className={cn(
           "relative w-full rounded-2xl",
           "bg-slate-900 border border-slate-700/80",
-          "shadow-2xl shadow-violet-500/10",
+          "shadow-2xl shadow-white/5",
           SIZE_CLASSES[size],
           className
         )}
       >
         {/* Glow border */}
-        <div className="absolute -inset-px rounded-2xl bg-gradient-to-br from-violet-500/40 via-transparent to-cyan-500/30 opacity-50 -z-10 blur-md pointer-events-none" />
+        <div className="absolute -inset-px rounded-2xl bg-gradient-to-br from-white/20 via-transparent to-slate-400/15 opacity-50 -z-10 blur-md pointer-events-none" />
 
         {(title || !hideClose) && (
           <div className="flex items-start justify-between gap-4 p-5 border-b border-slate-800">

@@ -136,7 +136,7 @@ export default function Walkthrough({ open, steps, onClose, onComplete }: Props)
             rx={12}
             ry={12}
             fill="none"
-            stroke="rgb(167 139 250)"
+            stroke="rgb(255 255 255)"
             strokeWidth={2}
             className="animate-pulse"
           />
@@ -148,11 +148,11 @@ export default function Walkthrough({ open, steps, onClose, onComplete }: Props)
         className="absolute pointer-events-auto a2ui-enter"
         style={{ ...cardStyle, width: 380, maxWidth: "calc(100vw - 32px)" }}
       >
-        <div className="rounded-2xl bg-slate-900 border border-violet-500/40 shadow-2xl shadow-violet-500/20 overflow-hidden">
+        <div className="rounded-2xl bg-slate-900 border border-white/20 shadow-2xl shadow-white/10 overflow-hidden">
           {/* Progress bar */}
           <div className="h-1 bg-slate-800">
             <div
-              className="h-full bg-gradient-to-r from-violet-500 to-cyan-500 transition-all duration-300"
+              className="h-full bg-white transition-all duration-300"
               style={{ width: `${((index + 1) / steps.length) * 100}%` }}
             />
           </div>
@@ -160,10 +160,10 @@ export default function Walkthrough({ open, steps, onClose, onComplete }: Props)
           <div className="p-5">
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center">
-                  <Sparkles className="w-4 h-4 text-white" />
+                <div className="w-7 h-7 rounded-lg bg-white flex items-center justify-center">
+                  <Sparkles className="w-4 h-4 text-black" />
                 </div>
-                <span className="text-[11px] font-mono text-violet-400">
+                <span className="text-[11px] font-mono text-white">
                   Step {index + 1} of {steps.length}
                 </span>
               </div>
@@ -205,7 +205,7 @@ export default function Walkthrough({ open, steps, onClose, onComplete }: Props)
 
               <button
                 onClick={next}
-                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-violet-500 hover:bg-violet-400 text-white font-medium transition-colors shadow-lg shadow-violet-500/30"
+                className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 text-black font-medium transition-colors shadow-lg shadow-white/20"
               >
                 {isLast ? (
                   <>

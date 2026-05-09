@@ -44,7 +44,7 @@ export const COMPONENT_CATALOG: ComponentDefinition[] = [
       { name: "data", type: "array", description: "Array of data points", required: true },
       { name: "xKey", type: "string", description: "Key for x-axis", required: true },
       { name: "yKey", type: "string", description: "Key for y-axis values", required: true },
-      { name: "color", type: "color", description: "Bar fill color", required: false, default: "#8b5cf6" },
+      { name: "color", type: "color", description: "Bar fill color", required: false, default: "#e2e8f0" },
       { name: "title", type: "string", description: "Chart title", required: false },
     ],
   },

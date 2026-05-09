@@ -17,18 +17,18 @@ import {
   Legend,
   ResponsiveContainer,
 } from "recharts";
-import { TrendingUp, TrendingDown, Minus, Download } from "lucide-react";
+import { TrendingUp, TrendingDown, Minus, Download, ChevronRight } from "lucide-react";
 import { cn, scoreToColor } from "@/lib/utils";
 import type { DashboardDescriptor, ChartDescriptor, MetricDescriptor } from "@/lib/a2ui-types";
 
 const CHART_COLORS = [
-  "#7c5cfc",
-  "#06b6d4",
-  "#10b981",
-  "#f59e0b",
-  "#ef4444",
-  "#8b5cf6",
-  "#ec4899",
+  "#ffffff",
+  "#94a3b8",
+  "#64748b",
+  "#e2e8f0",
+  "#cbd5e1",
+  "#475569",
+  "#f8fafc",
 ];
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -210,7 +210,7 @@ export default function DynamicDashboard({ descriptor }: { descriptor: Dashboard
           )}
         </div>
         <button
-          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs hover:border-violet-500/50 hover:text-violet-300 transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs hover:border-white/50 hover:text-white transition-colors"
           onClick={() => {
             const json = JSON.stringify(descriptor, null, 2);
             const blob = new Blob([json], { type: "application/json" });
@@ -255,14 +255,14 @@ export default function DynamicDashboard({ descriptor }: { descriptor: Dashboard
 
       {/* Insights */}
       {insights && insights.length > 0 && (
-        <div className="p-4 rounded-xl bg-violet-500/5 border border-violet-500/20">
-          <p className="text-xs font-semibold text-violet-400 uppercase tracking-wide mb-2">
+        <div className="p-4 rounded-xl bg-white/5 border border-white/10">
+          <p className="text-xs font-semibold text-white uppercase tracking-wide mb-2">
             Key Insights
           </p>
           <ul className="space-y-1">
             {insights.map((insight, i) => (
               <li key={i} className="flex items-start gap-2 text-sm text-slate-300">
-                <span className="text-violet-500 mt-0.5">▸</span>
+                <ChevronRight className="w-3.5 h-3.5 text-white mt-0.5 shrink-0" />
                 {insight}
               </li>
             ))}
@@ -306,7 +306,7 @@ export default function DynamicDashboard({ descriptor }: { descriptor: Dashboard
 
       {/* A2UI Protocol Badge */}
       <div className="flex items-center gap-2 text-[10px] text-slate-600 font-mono">
-        <span className="w-1.5 h-1.5 rounded-full bg-violet-500/50 inline-block" />
+        <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
         A2UI · type:dashboard · rendered at runtime
       </div>
     </div>

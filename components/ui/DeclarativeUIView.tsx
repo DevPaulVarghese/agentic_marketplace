@@ -102,7 +102,7 @@ export default function DeclarativeUIView({ descriptor }: Props) {
       )}
 
       <div className="flex items-center gap-2 text-[10px] text-slate-600 font-mono">
-        <span className="w-1.5 h-1.5 rounded-full bg-cyan-500/50 inline-block" />
+        <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
         A2UI · type:declarative · catalog lookup · {descriptor.agentId}
       </div>
     </div>

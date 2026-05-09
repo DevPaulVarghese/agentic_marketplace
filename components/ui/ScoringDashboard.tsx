@@ -197,9 +197,9 @@ export default function ScoringDashboard({
               <PolarAngleAxis dataKey="criterion" tick={{ fill: "#94a3b8", fontSize: 10 }} />
               <Radar
                 dataKey="score"
-                stroke="#7c5cfc"
-                fill="#7c5cfc"
-                fillOpacity={0.2}
+                stroke="#e2e8f0"
+                fill="#e2e8f0"
+                fillOpacity={0.15}
                 strokeWidth={2}
               />
               <Tooltip

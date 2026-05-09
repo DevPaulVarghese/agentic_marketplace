@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import Script from 'next/script'
 import Link from 'next/link'
 import Navbar from '@/components/Navbar'
+import { Map, Building2, RefreshCw, Radio, Bot, Compass, Frame, TreePine, Plug, ClipboardList, Rocket, BookOpen, Lightbulb, Info, AlertTriangle, ChevronRight } from 'lucide-react'
 
 declare global {
   interface Window {
@@ -135,7 +136,7 @@ graph LR
     RA --> GU["generateUIDescriptor\\nBuild routing insights UI"]
     GU --> OUT(["✅ targetAgent\\n+ uiDescriptor\\n+ routingReason"])
 
-    style DI fill:#7c3aed,color:#fff,stroke:#6d28d9
+    style DI fill:#ffffff,color:#000,stroke:#94a3b8
     style RA fill:#0891b2,color:#fff,stroke:#0e7490
     style GU fill:#d97706,color:#fff,stroke:#b45309
 `
@@ -292,8 +293,8 @@ function MermaidDiagram({ id, chart }: { id: string; chart: string }) {
   }, [id, chart])
 
   return (
-    <div className="bg-[#050a18] border border-violet-900/25 rounded-xl my-6 overflow-hidden">
-      <div className="flex items-center gap-2 px-4 py-2 border-b border-violet-900/20 bg-[#080e1e]">
+    <div className="bg-[#050a18] border border-slate-800 rounded-xl my-6 overflow-hidden">
+      <div className="flex items-center gap-2 px-4 py-2 border-b border-slate-800/50 bg-[#080e1e]">
         <div className="flex gap-1">
           <span className="w-2.5 h-2.5 rounded-full bg-red-500/50" />
           <span className="w-2.5 h-2.5 rounded-full bg-yellow-500/50" />
@@ -302,7 +303,7 @@ function MermaidDiagram({ id, chart }: { id: string; chart: string }) {
         <span className="text-xs text-slate-500 font-mono ml-1">mermaid</span>
         {status === 'loading' && (
           <span className="ml-auto flex items-center gap-1.5 text-xs text-slate-600">
-            <span className="w-3 h-3 border border-violet-500 border-t-transparent rounded-full animate-spin" />
+            <span className="w-3 h-3 border border-white/30 border-t-transparent rounded-full animate-spin" />
             rendering…
           </span>
         )}
@@ -328,15 +329,15 @@ function Code({ children }: { children: string }) {
 
 function InlineCode({ children }: { children: string }) {
   return (
-    <code className="bg-violet-900/30 text-violet-300 text-xs px-1.5 py-0.5 rounded font-mono">
+    <code className="bg-white/10 text-white text-xs px-1.5 py-0.5 rounded font-mono">
       {children}
     </code>
   )
 }
 
-function Badge({ children, color = 'violet' }: { children: string; color?: 'violet' | 'cyan' | 'amber' | 'green' | 'slate' }) {
+function Badge({ children, color = 'slate' }: { children: string; color?: 'violet' | 'cyan' | 'amber' | 'green' | 'slate' }) {
   const cls = {
-    violet: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+    violet: 'bg-white/10 text-white border-white/20',
     cyan: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
     amber: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
     green: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
@@ -352,7 +353,7 @@ function Badge({ children, color = 'violet' }: { children: string; color?: 'viol
 function SectionHeading({ id, children }: { id: string; children: React.ReactNode }) {
   return (
     <h2 id={id} className="group flex items-center gap-3 text-2xl font-bold text-white mt-16 mb-6 scroll-mt-20">
-      <span className="w-1 h-7 bg-gradient-to-b from-violet-500 to-cyan-500 rounded-full shrink-0" />
+      <span className="w-1 h-7 bg-gradient-to-b from-white to-slate-400 rounded-full shrink-0" />
       {children}
       <a href={`#${id}`} className="opacity-0 group-hover:opacity-100 transition-opacity text-slate-600 text-base font-normal">#</a>
     </h2>
@@ -367,12 +368,13 @@ function Callout({ type = 'info', children }: { type?: 'info' | 'warning' | 'tip
   const styles = {
     info: 'border-cyan-500/30 bg-cyan-500/5 text-cyan-200',
     warning: 'border-amber-500/30 bg-amber-500/5 text-amber-200',
-    tip: 'border-violet-500/30 bg-violet-500/5 text-violet-200',
+    tip: 'border-white/30/30 bg-white/5 text-slate-200',
   }[type]
-  const icons = { info: 'ℹ', warning: '⚠', tip: '💡' }[type]
+  const iconMap = { info: Info, warning: AlertTriangle, tip: Lightbulb } as const
+  const IconComponent = iconMap[type]
   return (
     <div className={`border rounded-xl p-4 my-4 flex gap-3 text-sm ${styles}`}>
-      <span className="text-base leading-5">{icons}</span>
+      <IconComponent className="w-4 h-4 shrink-0 mt-0.5" />
       <div>{children}</div>
     </div>
   )
@@ -390,13 +392,13 @@ function DocTable({ headers, rows }: TableProps) {
         <thead>
           <tr className="border-b border-slate-800/60 bg-[#080e1e]">
             {headers.map((h) => (
-              <th key={h} className="text-left py-3 px-4 text-violet-400 font-semibold whitespace-nowrap">{h}</th>
+              <th key={h} className="text-left py-3 px-4 text-white font-semibold whitespace-nowrap">{h}</th>
             ))}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={i} className="border-b border-slate-800/30 hover:bg-violet-900/5 transition-colors">
+            <tr key={i} className="border-b border-slate-800/30 hover:bg-white/5 transition-colors">
               {row.map((cell, j) => (
                 <td key={j} className="py-3 px-4 text-slate-300 align-top">{cell}</td>
               ))}
@@ -411,17 +413,17 @@ function DocTable({ headers, rows }: TableProps) {
 // ── Navigation ────────────────────────────────────────────────────────────────
 
 const NAV_SECTIONS = [
-  { id: 'overview', label: 'Overview', icon: '🗺' },
-  { id: 'architecture', label: 'System Architecture', icon: '🏗' },
-  { id: 'request-flow', label: 'Request Flow', icon: '🔄' },
-  { id: 'a2ui-protocol', label: 'A2UI Protocol', icon: '📡' },
-  { id: 'agents', label: 'AI Agents', icon: '🤖' },
-  { id: 'langgraph', label: 'LangGraph Orchestrator', icon: '🧭' },
-  { id: 'canvas', label: 'Canvas System', icon: '🖼' },
-  { id: 'component-hierarchy', label: 'Component Hierarchy', icon: '🌲' },
-  { id: 'mcp-servers', label: 'MCP Servers', icon: '🔌' },
-  { id: 'api-reference', label: 'API Reference', icon: '📋' },
-  { id: 'deployment', label: 'Deployment', icon: '🚀' },
+  { id: 'overview', label: 'Overview', icon: Map },
+  { id: 'architecture', label: 'System Architecture', icon: Building2 },
+  { id: 'request-flow', label: 'Request Flow', icon: RefreshCw },
+  { id: 'a2ui-protocol', label: 'A2UI Protocol', icon: Radio },
+  { id: 'agents', label: 'AI Agents', icon: Bot },
+  { id: 'langgraph', label: 'LangGraph Orchestrator', icon: Compass },
+  { id: 'canvas', label: 'Canvas System', icon: Frame },
+  { id: 'component-hierarchy', label: 'Component Hierarchy', icon: TreePine },
+  { id: 'mcp-servers', label: 'MCP Servers', icon: Plug },
+  { id: 'api-reference', label: 'API Reference', icon: ClipboardList },
+  { id: 'deployment', label: 'Deployment', icon: Rocket },
 ]
 
 // ── Page ──────────────────────────────────────────────────────────────────────
@@ -455,33 +457,33 @@ export default function DocsPage() {
             startOnLoad: false,
             theme: 'dark',
             themeVariables: {
-              primaryColor: '#7c3aed',
+              primaryColor: '#ffffff',
               primaryTextColor: '#e2e8f0',
-              primaryBorderColor: '#6d28d9',
-              lineColor: '#06b6d4',
+              primaryBorderColor: '#94a3b8',
+              lineColor: '#94a3b8',
               secondaryColor: '#0f1629',
               tertiaryColor: '#1e2a4a',
               background: '#020410',
               mainBkg: '#0f1629',
-              nodeBorder: '#7c3aed',
+              nodeBorder: '#ffffff',
               clusterBkg: '#080e1e',
               clusterBorder: '#334155',
               titleColor: '#e2e8f0',
               edgeLabelBackground: '#0f1629',
               actorBkg: '#1e2a4a',
-              actorBorder: '#7c3aed',
+              actorBorder: '#ffffff',
               actorTextColor: '#e2e8f0',
-              actorLineColor: '#06b6d4',
-              signalColor: '#06b6d4',
+              actorLineColor: '#94a3b8',
+              signalColor: '#94a3b8',
               signalTextColor: '#e2e8f0',
               labelBoxBkgColor: '#0f1629',
-              labelBoxBorderColor: '#7c3aed',
+              labelBoxBorderColor: '#ffffff',
               labelTextColor: '#e2e8f0',
               loopTextColor: '#e2e8f0',
               noteBorderColor: '#f59e0b',
               noteBkgColor: '#1c1500',
               noteTextColor: '#fbbf24',
-              activationBorderColor: '#06b6d4',
+              activationBorderColor: '#94a3b8',
               activationBkgColor: '#0c2233',
               fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
               fontSize: '13px',
@@ -495,11 +497,11 @@ export default function DocsPage() {
         <Navbar />
 
         {/* Page header */}
-        <div className="border-b border-slate-800/50 bg-gradient-to-r from-violet-950/20 to-cyan-950/10">
+        <div className="border-b border-slate-800/50 bg-gradient-to-r from-slate-900/80 to-slate-800/50">
           <div className="max-w-7xl mx-auto px-6 py-10">
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center text-2xl shrink-0">
-                📖
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-white to-slate-400 flex items-center justify-center shrink-0">
+                <BookOpen className="w-6 h-6 text-slate-900" />
               </div>
               <div>
                 <h1 className="text-3xl font-bold text-white">Documentation</h1>
@@ -508,7 +510,7 @@ export default function DocsPage() {
                   a generative UI platform where AI agents render interactive interfaces at runtime.
                 </p>
                 <div className="flex flex-wrap gap-2 mt-3">
-                  <Badge color="violet">Next.js 15</Badge>
+                  <Badge color="slate">Next.js 15</Badge>
                   <Badge color="cyan">CopilotKit 1.57</Badge>
                   <Badge color="green">Gemini 2.5 Flash</Badge>
                   <Badge color="amber">MCP Protocol</Badge>
@@ -524,17 +526,17 @@ export default function DocsPage() {
           <aside className="w-64 shrink-0 sticky top-14 h-[calc(100vh-3.5rem)] overflow-y-auto border-r border-slate-800/40 py-8 px-4">
             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3 px-3">On this page</p>
             <nav className="space-y-0.5">
-              {NAV_SECTIONS.map(({ id, label, icon }) => (
+              {NAV_SECTIONS.map(({ id, label, icon: Icon }) => (
                 <a
                   key={id}
                   href={`#${id}`}
                   className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-all ${
                     activeSection === id
-                      ? 'bg-violet-500/15 text-violet-300 border border-violet-500/20'
+                      ? 'bg-white/10 text-white border border-white/30/20'
                       : 'text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
                   }`}
                 >
-                  <span className="text-base leading-none">{icon}</span>
+                  <Icon className="w-4 h-4 shrink-0" />
                   {label}
                 </a>
               ))}
@@ -543,9 +545,9 @@ export default function DocsPage() {
             <div className="mt-8 px-3">
               <p className="text-xs text-slate-600 mb-2">Quick links</p>
               <div className="flex flex-col gap-1">
-                <Link href="/" className="text-xs text-slate-500 hover:text-violet-400 transition-colors">← Marketplace</Link>
-                <Link href="/canvas" className="text-xs text-slate-500 hover:text-violet-400 transition-colors">Canvas Builder</Link>
-                <Link href="/library" className="text-xs text-slate-500 hover:text-violet-400 transition-colors">Component Library</Link>
+                <Link href="/" className="text-xs text-slate-500 hover:text-white transition-colors">← Marketplace</Link>
+                <Link href="/canvas" className="text-xs text-slate-500 hover:text-white transition-colors">Canvas Builder</Link>
+                <Link href="/library" className="text-xs text-slate-500 hover:text-white transition-colors">Component Library</Link>
               </div>
             </div>
           </aside>
@@ -560,7 +562,7 @@ export default function DocsPage() {
                 The <strong className="text-slate-200">Agentic Marketplace</strong> is a Next.js application built for the
                 AI Tinkerers EIN Generative UI Global Hackathon. It demonstrates a paradigm where AI agents
                 don&apos;t return text — they generate and render <em>interactive user interfaces</em> at runtime
-                using the <strong className="text-violet-300">A2UI (Agent-to-UI) protocol</strong>.
+                using the <strong className="text-white">A2UI (Agent-to-UI) protocol</strong>.
               </p>
               <p className="text-slate-400 leading-relaxed mb-6">
                 Instead of chatboxes, each agent produces typed JSON descriptors — dashboards, scoring panels,
@@ -612,7 +614,7 @@ export default function DocsPage() {
               {mermaidInit ? (
                 <MermaidDiagram id="sys-arch" chart={D_SYSTEM_ARCH} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -624,11 +626,11 @@ export default function DocsPage() {
 
               <SubHeading>Key Architectural Decisions</SubHeading>
               <ul className="space-y-2 text-slate-400 text-sm">
-                <li className="flex gap-2"><span className="text-violet-400 mt-0.5">▸</span> <span><strong className="text-slate-200">Zustand for canvas state</strong> — shared between <InlineCode>/canvas</InlineCode> and <InlineCode>/library</InlineCode> without prop drilling or Context re-renders</span></li>
-                <li className="flex gap-2"><span className="text-violet-400 mt-0.5">▸</span> <span><strong className="text-slate-200">renderAndWaitForResponse</strong> — CopilotKit pattern for approval flows where user decisions must loop back to the LLM as tool results</span></li>
-                <li className="flex gap-2"><span className="text-violet-400 mt-0.5">▸</span> <span><strong className="text-slate-200">@dnd-kit PointerSensor</strong> with 4px activation distance — prevents accidental drags during normal scrolling on the canvas</span></li>
-                <li className="flex gap-2"><span className="text-violet-400 mt-0.5">▸</span> <span><strong className="text-slate-200">BUILD_STANDALONE=true</strong> env var gates <InlineCode>output: &quot;standalone&quot;</InlineCode> in next.config.ts — keeps the dev workflow fast while enabling optimised Docker builds</span></li>
-                <li className="flex gap-2"><span className="text-violet-400 mt-0.5">▸</span> <span><strong className="text-slate-200">github_examples/ excluded from tsconfig</strong> — starter kit files contain type conflicts; isolation keeps <InlineCode>next build</InlineCode> clean</span></li>
+                <li className="flex gap-2"><ChevronRight className="w-3.5 h-3.5 text-white mt-0.5 shrink-0" /> <span><strong className="text-slate-200">Zustand for canvas state</strong> — shared between <InlineCode>/canvas</InlineCode> and <InlineCode>/library</InlineCode> without prop drilling or Context re-renders</span></li>
+                <li className="flex gap-2"><ChevronRight className="w-3.5 h-3.5 text-white mt-0.5 shrink-0" /> <span><strong className="text-slate-200">renderAndWaitForResponse</strong> — CopilotKit pattern for approval flows where user decisions must loop back to the LLM as tool results</span></li>
+                <li className="flex gap-2"><ChevronRight className="w-3.5 h-3.5 text-white mt-0.5 shrink-0" /> <span><strong className="text-slate-200">@dnd-kit PointerSensor</strong> with 4px activation distance — prevents accidental drags during normal scrolling on the canvas</span></li>
+                <li className="flex gap-2"><ChevronRight className="w-3.5 h-3.5 text-white mt-0.5 shrink-0" /> <span><strong className="text-slate-200">BUILD_STANDALONE=true</strong> env var gates <InlineCode>output: &quot;standalone&quot;</InlineCode> in next.config.ts — keeps the dev workflow fast while enabling optimised Docker builds</span></li>
+                <li className="flex gap-2"><ChevronRight className="w-3.5 h-3.5 text-white mt-0.5 shrink-0" /> <span><strong className="text-slate-200">github_examples/ excluded from tsconfig</strong> — starter kit files contain type conflicts; isolation keeps <InlineCode>next build</InlineCode> clean</span></li>
               </ul>
             </section>
 
@@ -643,7 +645,7 @@ export default function DocsPage() {
               {mermaidInit ? (
                 <MermaidDiagram id="req-flow" chart={D_REQUEST_FLOW} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -681,7 +683,7 @@ useCopilotAction({
               {mermaidInit ? (
                 <MermaidDiagram id="a2ui-proto" chart={D_A2UI_PROTOCOL} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -731,7 +733,7 @@ useCopilotAction({
               {mermaidInit ? (
                 <MermaidDiagram id="agents-diag" chart={D_AGENTS} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-48 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-48 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -777,7 +779,7 @@ useCopilotReadable({
               {mermaidInit ? (
                 <MermaidDiagram id="langgraph-diag" chart={D_LANGGRAPH} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-48 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-48 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -813,7 +815,7 @@ export async function runOrchestrator(userMessage: string): Promise<{
               {mermaidInit ? (
                 <MermaidDiagram id="canvas-diag" chart={D_CANVAS} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -846,11 +848,11 @@ updateItem(id, { x: newX, y: newY })`}</Code>
               <DocTable
                 headers={['Theme', 'Primary', 'Secondary', 'Accent', 'Background']}
                 rows={[
-                  ['EIN Dark (default)', '#8b5cf6 violet', '#06b6d4 cyan', '#f59e0b amber', '#020410'],
+                  ['EIN Dark (default)', '#f8fafc white', '#94a3b8 slate', '#e2e8f0 accent', '#020410'],
                   ['Ocean Blue', '#3b82f6', '#06b6d4', '#f59e0b', '#020c1a'],
                   ['Forest', '#22c55e', '#10b981', '#f59e0b', '#020d08'],
                   ['Sunset', '#f97316', '#ef4444', '#fbbf24', '#120501'],
-                  ['Minimal Light', '#6366f1', '#3b82f6', '#f59e0b', '#ffffff'],
+                  ['Minimal Light', '#f8fafc', '#3b82f6', '#f59e0b', '#ffffff'],
                 ]}
               />
             </section>
@@ -866,7 +868,7 @@ updateItem(id, { x: newX, y: newY })`}</Code>
               {mermaidInit ? (
                 <MermaidDiagram id="comp-tree" chart={D_COMPONENT_TREE} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -901,7 +903,7 @@ updateItem(id, { x: newX, y: newY })`}</Code>
               {mermaidInit ? (
                 <MermaidDiagram id="mcp-diag" chart={D_MCP} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -1023,7 +1025,7 @@ export async function POST(req: Request) {
               {mermaidInit ? (
                 <MermaidDiagram id="deploy-diag" chart={D_DEPLOYMENT} />
               ) : (
-                <div className="bg-[#050a18] border border-violet-900/20 rounded-xl h-64 flex items-center justify-center my-6">
+                <div className="bg-[#050a18] border border-slate-800/50 rounded-xl h-64 flex items-center justify-center my-6">
                   <span className="text-slate-600 text-sm">Loading diagram engine…</span>
                 </div>
               )}
@@ -1088,9 +1090,9 @@ docker push gcr.io/PROJECT/ein-marketplace:latest`}</Code>
                 Agentic Marketplace · AI Tinkerers Generative UI Hackathon · 2026
               </div>
               <div className="flex gap-4">
-                <Link href="/" className="text-xs text-slate-500 hover:text-violet-400 transition-colors">Marketplace →</Link>
-                <Link href="/canvas" className="text-xs text-slate-500 hover:text-violet-400 transition-colors">Canvas →</Link>
-                <Link href="/library" className="text-xs text-slate-500 hover:text-violet-400 transition-colors">Library →</Link>
+                <Link href="/" className="text-xs text-slate-500 hover:text-white transition-colors">Marketplace →</Link>
+                <Link href="/canvas" className="text-xs text-slate-500 hover:text-white transition-colors">Canvas →</Link>
+                <Link href="/library" className="text-xs text-slate-500 hover:text-white transition-colors">Library →</Link>
               </div>
             </div>
           </main>

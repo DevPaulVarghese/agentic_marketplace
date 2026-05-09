@@ -162,7 +162,7 @@ function handleGetDesignTokens() {
   return {
     description: "Default Agentic Marketplace design tokens",
     cssVariables: {
-      "--color-primary": "#8b5cf6",
+      "--color-primary": "#f8fafc",
       "--color-secondary": "#06b6d4",
       "--color-accent": "#f59e0b",
       "--color-background": "#020410",

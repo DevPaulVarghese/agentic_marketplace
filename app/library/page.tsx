@@ -19,7 +19,7 @@ const CATEGORY_ICONS: Record<string, React.ReactNode> = {
 };
 
 const SOURCE_COLORS: Record<string, string> = {
-  catalog: "text-violet-400 bg-violet-500/10",
+  catalog: "text-white bg-white/10",
   shadcn: "text-cyan-400 bg-cyan-500/10",
   custom: "text-amber-400 bg-amber-500/10",
 };
@@ -51,7 +51,7 @@ function ComponentCard({ component, onAdd }: { component: ComponentDefinition; o
             "p-1.5 rounded-lg border text-xs transition-all",
             added
               ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-              : "bg-slate-800 border-slate-700 text-slate-400 hover:border-violet-500/50 hover:text-violet-300"
+              : "bg-slate-800 border-slate-700 text-slate-400 hover:border-white/40 hover:text-white"
           )}
           title="Add to canvas"
         >
@@ -208,7 +208,7 @@ export default function LibraryPage() {
               className={cn(
                 "px-4 py-1.5 rounded text-xs font-medium transition-colors",
                 activeTab === tab
-                  ? "bg-violet-500/20 text-violet-300 border border-violet-500/30"
+                  ? "bg-white/10 text-white border border-white/20"
                   : "text-slate-400 hover:text-slate-300"
               )}
             >
@@ -224,7 +224,7 @@ export default function LibraryPage() {
               <button
                 onClick={() => setActiveCategory(null)}
                 className={cn("w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left",
-                  !activeCategory ? "bg-violet-500/10 text-violet-300 border border-violet-500/20" : "text-slate-400 hover:text-slate-300"
+                  !activeCategory ? "bg-white/10 text-white border border-white/20" : "text-slate-400 hover:text-slate-300"
                 )}
               >
                 All ({COMPONENT_CATALOG.length})
@@ -234,7 +234,7 @@ export default function LibraryPage() {
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
                   className={cn("w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors text-left capitalize",
-                    activeCategory === cat ? "bg-violet-500/10 text-violet-300 border border-violet-500/20" : "text-slate-400 hover:text-slate-300"
+                    activeCategory === cat ? "bg-white/10 text-white border border-white/20" : "text-slate-400 hover:text-slate-300"
                   )}
                 >
                   {CATEGORY_ICONS[cat]}
@@ -253,7 +253,7 @@ export default function LibraryPage() {
                   placeholder="Search components..."
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  className="w-full bg-slate-900/60 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50"
+                  className="w-full bg-slate-900/60 border border-slate-700 rounded-lg pl-9 pr-3 py-2 text-sm text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-white/40"
                 />
               </div>
 
@@ -277,7 +277,7 @@ export default function LibraryPage() {
             {/* Preset themes */}
             <div className="space-y-3">
               <h3 className="text-sm font-medium text-slate-300 flex items-center gap-2">
-                <Palette className="w-4 h-4 text-violet-400" />
+                <Palette className="w-4 h-4 text-white" />
                 Preset Themes
               </h3>
               {Object.entries(PRESET_THEMES).map(([name, theme]) => (
@@ -304,7 +304,7 @@ export default function LibraryPage() {
                 <h3 className="text-sm font-medium text-slate-300">Token Editor</h3>
                 <button
                   onClick={applyTheme}
-                  className="px-3 py-1.5 rounded-lg bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs hover:border-violet-500/60 transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-white/10 border border-white/20 text-white text-xs hover:border-white/40 transition-colors"
                 >
                   Apply to Canvas
                 </button>

@@ -2,9 +2,9 @@ import type { DesignTokens } from "./canvas-types";
 
 export const DEFAULT_TOKENS: DesignTokens = {
   colors: {
-    primary: "#8b5cf6",
-    secondary: "#06b6d4",
-    accent: "#f59e0b",
+    primary: "#f8fafc",
+    secondary: "#94a3b8",
+    accent: "#e2e8f0",
     background: "#020410",
     surface: "#0f1629",
     border: "#1e293b",
@@ -39,7 +39,7 @@ export const PRESET_THEMES: Record<string, DesignTokens> = {
       ...DEFAULT_TOKENS.colors,
       primary: "#3b82f6",
       secondary: "#06b6d4",
-      accent: "#8b5cf6",
+      accent: "#e2e8f0",
       background: "#03071e",
       surface: "#071e3d",
       border: "#1e3a5f",
@@ -63,7 +63,7 @@ export const PRESET_THEMES: Record<string, DesignTokens> = {
       ...DEFAULT_TOKENS.colors,
       primary: "#f97316",
       secondary: "#ec4899",
-      accent: "#a855f7",
+      accent: "#e2e8f0",
       background: "#1c0a00",
       surface: "#2d1000",
       border: "#431407",
@@ -72,7 +72,7 @@ export const PRESET_THEMES: Record<string, DesignTokens> = {
   "Minimal Light": {
     ...DEFAULT_TOKENS,
     colors: {
-      primary: "#6366f1",
+      primary: "#f8fafc",
       secondary: "#14b8a6",
       accent: "#f59e0b",
       background: "#ffffff",

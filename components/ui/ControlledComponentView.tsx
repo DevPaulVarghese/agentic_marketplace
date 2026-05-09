@@ -25,7 +25,7 @@ function ParamControl({
           onClick={() => onChange(!value)}
           className={cn(
             "w-9 h-5 rounded-full transition-colors cursor-pointer",
-            value ? "bg-violet-500" : "bg-slate-700"
+            value ? "bg-white" : "bg-slate-700"
           )}
         >
           <div className={cn("w-4 h-4 rounded-full bg-white mt-0.5 transition-transform", value ? "translate-x-4 ml-0.5" : "translate-x-0.5")} />
@@ -42,7 +42,7 @@ function ParamControl({
         <div className="flex items-center gap-2">
           <input
             type="color"
-            value={String(value ?? "#8b5cf6")}
+            value={String(value ?? "#e2e8f0")}
             onChange={(e) => onChange(e.target.value)}
             className="w-8 h-8 rounded cursor-pointer bg-transparent border-0"
           />
@@ -59,7 +59,7 @@ function ParamControl({
         <select
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
-          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-violet-500/50"
+          className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-white/40"
         >
           {param.options.map((opt) => (
             <option key={opt} value={opt}>{opt}</option>
@@ -88,7 +88,7 @@ function ParamControl({
                 step={param.step ?? 1}
                 value={Number(value ?? param.min)}
                 onChange={(e) => onChange(Number(e.target.value))}
-                className="flex-1 accent-violet-500"
+                className="flex-1 accent-white"
               />
               <span className="text-xs text-slate-400 font-mono w-10 text-right">{String(value ?? param.min)}</span>
             </>
@@ -97,7 +97,7 @@ function ParamControl({
               type="number"
               value={Number(value ?? 0)}
               onChange={(e) => onChange(Number(e.target.value))}
-              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-violet-500/50"
+              className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-white/40"
             />
           )}
         </div>
@@ -114,7 +114,7 @@ function ParamControl({
         value={String(value ?? "")}
         onChange={(e) => onChange(e.target.value)}
         placeholder={param.description}
-        className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-violet-500/50"
+        className="w-full bg-slate-800 border border-slate-700 rounded px-2 py-1 text-xs text-slate-300 focus:outline-none focus:border-white/40"
       />
     </div>
   );
@@ -142,7 +142,7 @@ export default function ControlledComponentView({ descriptor }: Props) {
           className={cn(
             "flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs transition-colors",
             showControls
-              ? "bg-violet-500/10 border-violet-500/30 text-violet-300"
+              ? "bg-white/10 border-white/20 text-white"
               : "bg-slate-800 border-slate-700 text-slate-400 hover:text-slate-300"
           )}
         >
@@ -194,7 +194,7 @@ export default function ControlledComponentView({ descriptor }: Props) {
       </div>
 
       <div className="flex items-center gap-2 text-[10px] text-slate-600 font-mono">
-        <span className="w-1.5 h-1.5 rounded-full bg-violet-500/50 inline-block" />
+        <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
         A2UI · type:controlled · agent-emitted schema · user fine-tunable
       </div>
     </div>

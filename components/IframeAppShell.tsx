@@ -118,7 +118,7 @@ export default function IframeAppShell({
         <div className="flex items-center justify-center" style={{ height }}>
           <div className="text-center">
             <p className="text-xs text-slate-600 mb-2">Failed to load app</p>
-            <button onClick={reload} className="text-xs text-violet-400 hover:text-violet-300">Retry</button>
+            <button onClick={reload} className="text-xs text-white hover:text-slate-200">Retry</button>
           </div>
         </div>
       )}

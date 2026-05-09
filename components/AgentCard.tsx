@@ -44,11 +44,11 @@ const ACCENT_CLASSES: Record<
     arrow: "text-amber-400",
   },
   violet: {
-    border: "border-violet-500/30 hover:border-violet-500/60",
-    badge: "bg-violet-500/10 text-violet-400",
-    icon: "bg-violet-500/10 text-violet-400",
-    glow: "group-hover:shadow-violet-500/10",
-    arrow: "text-violet-400",
+    border: "border-white/20 hover:border-white/50",
+    badge: "bg-white/10 text-white",
+    icon: "bg-white/10 text-white",
+    glow: "group-hover:shadow-white/10",
+    arrow: "text-white",
   },
 };
 
@@ -71,7 +71,7 @@ export default function AgentCard({ agent, highlighted, onClick }: Props) {
         "hover:shadow-xl hover:-translate-y-0.5",
         accent.border,
         accent.glow,
-        highlighted && "ring-2 ring-violet-500/50 scale-[1.02]"
+        highlighted && "ring-2 ring-white/40 scale-[1.02]"
       )}
     >
       {/* Background gradient */}

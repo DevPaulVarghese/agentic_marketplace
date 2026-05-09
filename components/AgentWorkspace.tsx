@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
   useCopilotAction,
@@ -52,13 +52,13 @@ function UIRenderedNotice({
   title?: string;
 }) {
   return (
-    <div className="flex items-center gap-2 text-xs text-violet-400 py-1.5 px-3 rounded-lg bg-violet-500/10 border border-violet-500/20 my-1 a2ui-enter">
+    <div className="flex items-center gap-2 text-xs text-white py-1.5 px-3 rounded-lg bg-white/5 border border-white/10 my-1 a2ui-enter">
       <Sparkles className="w-3 h-3 flex-shrink-0" />
       <span>
         <span className="font-mono">{descriptorType}</span> rendered in workspace panel
         {title && ` — ${title}`}
       </span>
-      <span className="ml-auto text-violet-600 font-mono text-[10px]">A2UI</span>
+      <span className="ml-auto text-slate-500 font-mono text-[10px]">A2UI</span>
     </div>
   );
 }
@@ -72,7 +72,10 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [showInspector, setShowInspector] = useState(false);
   const [eventLog, setEventLog] = useState<A2UIEvent[]>([]);
+  const [mounted, setMounted] = useState(false);
   const uiPanelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setMounted(true), []);
 
   const logEvent = (type: string, descriptorType: string) => {
     setEventLog((prev) => [
@@ -111,14 +114,14 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
         name: "charts",
         type: "object[]",
         description:
-          "Array of chart configs. Each: { id, type (bar|line|area|pie), title, data: [{[xKey]: val, [yKey]: val}], xKey, yKeys: [string], colors?, description? }",
+          "Array of chart configs. Each: { id, type (bar|line|area|pie), title, data: [{[xKey]: val, [yKey]: val}], xKey, yKeys: [string], colors?, description? }. IMPORTANT: Each chart's data array MUST contain at least 4 objects with numeric values. Example: [{month: 'Jan', revenue: 120}, {month: 'Feb', revenue: 145}]",
         required: true,
       },
       {
         name: "metrics",
         type: "object[]",
         description:
-          "Key metric cards. Each: { id, label, value, unit?, change?, trend? (up|down|neutral), description? }",
+          "Key metric cards. Each: { id, label, value, unit?, change?, trend? (up|down|neutral), description? }. IMPORTANT: Each metric MUST include all fields: id, label, value (a number or formatted string like '$120k'), unit, change (like '+15%'), trend, description",
       },
       { name: "insights", type: "string[]", description: "2-4 key insights" },
       {
@@ -527,7 +530,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
           <span className="hidden sm:block text-xs text-slate-500">·</span>
           <span className="hidden sm:block text-xs text-slate-500">{agent.tagline}</span>
           {isStreaming && (
-            <div className="flex items-center gap-1.5 text-xs text-violet-400">
+            <div className="flex items-center gap-1.5 text-xs text-white">
               <Sparkles className="w-3 h-3 animate-pulse" />
               <span>Generating UI…</span>
             </div>
@@ -541,7 +544,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
               className={cn(
                 "p-1.5 rounded-lg text-xs transition-colors",
                 showInspector
-                  ? "bg-violet-500/20 text-violet-400"
+                  ? "bg-white/10 text-white"
                   : "text-slate-500 hover:text-slate-300"
               )}
             >
@@ -591,8 +594,8 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
             {showInspector && (
               <div className="p-4 border-b border-slate-800 bg-slate-900/50">
                 <div className="flex items-center gap-2 mb-2">
-                  <Code2 className="w-3 h-3 text-violet-400" />
-                  <span className="text-xs font-mono text-violet-400">A2UI / AG-UI Event Stream</span>
+                  <Code2 className="w-3 h-3 text-white" />
+                  <span className="text-xs font-mono text-white">A2UI / AG-UI Event Stream</span>
                 </div>
                 {eventLog.length === 0 ? (
                   <p className="text-xs text-slate-600 font-mono">No events yet — start chatting</p>
@@ -603,7 +606,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
                         <span className="text-slate-600">
                           {new Date(event.timestamp).toLocaleTimeString()}
                         </span>
-                        <span className="text-violet-400">{event.type}</span>
+                        <span className="text-white">{event.type}</span>
                         <span className="text-cyan-400">type:{event.descriptorType}</span>
                         <span className="text-slate-500">agent:{agent.id}</span>
                       </div>
@@ -628,7 +631,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
         )}
 
         {/* ── Right: CopilotKit Chat Panel ── */}
-        {isChatVisible && (
+        {mounted && isChatVisible && (
           <div
             className={cn(
               "flex flex-col border-l border-slate-800/50",
@@ -646,6 +649,8 @@ CRITICAL RULES:
 - renderCodeReview → for code review feedback
 - renderInsightPanel → for summaries, findings, routing decisions
 - NEVER return results as plain text — always call a rendering action
+- Include COMPLETE data in every rendering call — charts need data arrays with real numbers, metrics need values and trends
+- For dashboards: minimum 3 charts, 4 metrics, 3 insights, and a data table
 - After rendering, continue the conversation referencing what you rendered
 - When the user asks a follow-up, call the rendering action again with updated data`}
               labels={{
@@ -688,8 +693,8 @@ function EmptyUIState({
   if (isStreaming) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-center">
-        <div className="w-10 h-10 rounded-full border-2 border-violet-500 border-t-transparent animate-spin mb-4" />
-        <p className="text-sm text-violet-400 font-medium">Agent generating UI…</p>
+        <div className="w-10 h-10 rounded-full border-2 border-white border-t-transparent animate-spin mb-4" />
+        <p className="text-sm text-white font-medium">Agent generating UI…</p>
         <p className="text-xs text-slate-500 mt-1">
           Components will appear here as the agent reasons
         </p>
@@ -704,9 +709,9 @@ function EmptyUIState({
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-64 text-center px-6 py-10">
       <div className="relative mb-5">
-        <div className="absolute inset-0 bg-gradient-to-br from-violet-500/20 to-cyan-500/20 blur-xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-slate-400/10 blur-xl" />
         <div className="relative w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center">
-          <Sparkles className="w-8 h-8 text-violet-400" />
+          <Sparkles className="w-8 h-8 text-white" />
         </div>
       </div>
 
@@ -720,10 +725,10 @@ function EmptyUIState({
       </p>
 
       {initialContext && (
-        <div className="w-full max-w-md mb-5 p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-left a2ui-enter">
+        <div className="w-full max-w-md mb-5 p-3 rounded-xl bg-white/5 border border-white/15 text-left a2ui-enter">
           <div className="flex items-center gap-2 mb-1.5">
-            <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
-            <span className="text-[11px] font-medium text-violet-300 uppercase tracking-wider">
+            <Lightbulb className="w-3.5 h-3.5 text-slate-300" />
+            <span className="text-[11px] font-medium text-white uppercase tracking-wider">
               Pre-filled context
             </span>
           </div>
@@ -732,7 +737,7 @@ function EmptyUIState({
           </p>
           <button
             onClick={() => copy(initialContext, "ctx")}
-            className="flex items-center gap-1 text-[11px] text-violet-300 hover:text-violet-200 transition-colors"
+            className="flex items-center gap-1 text-[11px] text-slate-300 hover:text-white transition-colors"
           >
             {copied === "ctx" ? (
               <>
@@ -762,12 +767,12 @@ function EmptyUIState({
             <button
               key={key}
               onClick={() => copy(prompt, key)}
-              className="group w-full flex items-start gap-2 p-3 rounded-xl bg-slate-800/30 hover:bg-slate-800/60 border border-slate-700/50 hover:border-violet-500/40 text-left transition-all"
+              className="group w-full flex items-start gap-2 p-3 rounded-xl bg-slate-800/30 hover:bg-slate-800/60 border border-slate-700/50 hover:border-white/30 text-left transition-all"
             >
               {copied === key ? (
                 <Check className="w-3 h-3 text-emerald-400 mt-0.5 flex-shrink-0" />
               ) : (
-                <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-violet-400 mt-0.5 flex-shrink-0 transition-colors" />
+                <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-white mt-0.5 flex-shrink-0 transition-colors" />
               )}
               <p className="text-xs text-slate-400 group-hover:text-slate-200 leading-relaxed flex-1 transition-colors">
                 {prompt}

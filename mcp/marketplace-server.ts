@@ -345,7 +345,7 @@ function handleGenerateChartConfig(params: {
       type: "bar",
       reason: "Bar charts are best for comparing discrete categories",
       config: {
-        colors: ["#7c5cfc", "#06b6d4", "#10b981"],
+        colors: ["#e2e8f0", "#06b6d4", "#10b981"],
       },
     },
     alternatives: [

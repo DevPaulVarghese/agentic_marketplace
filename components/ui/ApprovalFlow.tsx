@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { ApprovalFlowDescriptor, ActionVariant } from "@/lib/a2ui-types";
 
 const VARIANT_STYLES: Record<ActionVariant, string> = {
-  primary: "bg-violet-600 hover:bg-violet-500 text-white border-violet-500",
+  primary: "bg-white hover:bg-slate-100 text-black border-white/50",
   secondary: "bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600",
   danger: "bg-red-600/20 hover:bg-red-600/30 text-red-300 border-red-500/50",
   success: "bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border-emerald-500/50",
@@ -66,7 +66,7 @@ export default function ApprovalFlow({ descriptor, onRespond }: Props) {
           </p>
         )}
         <div className="flex items-center gap-2 mt-4 text-[10px] text-slate-600 font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-500/50 inline-block" />
+          <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
           AG-UI · user action → agent feedback loop active
         </div>
       </div>
@@ -119,14 +119,14 @@ export default function ApprovalFlow({ descriptor, onRespond }: Props) {
                     value={reason}
                     onChange={(e) => setReason(e.target.value)}
                     placeholder="Describe the reason…"
-                    className="w-full p-3 rounded-lg bg-slate-800 border border-slate-600 text-sm text-slate-200 placeholder-slate-500 resize-none focus:outline-none focus:border-violet-500 transition-colors"
+                    className="w-full p-3 rounded-lg bg-slate-800 border border-slate-600 text-sm text-slate-200 placeholder-slate-500 resize-none focus:outline-none focus:border-white/40 transition-colors"
                     rows={3}
                     autoFocus
                   />
                   <button
                     onClick={() => handleSubmitWithReason(action.value)}
                     disabled={!reason.trim()}
-                    className="w-full py-2 rounded-lg bg-violet-600 hover:bg-violet-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-sm font-medium transition-colors"
+                    className="w-full py-2 rounded-lg bg-white hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed text-black text-sm font-medium transition-colors"
                   >
                     Submit
                   </button>
@@ -149,7 +149,7 @@ export default function ApprovalFlow({ descriptor, onRespond }: Props) {
       )}
 
       <div className="flex items-center gap-2 text-[10px] text-slate-600 font-mono">
-        <span className="w-1.5 h-1.5 rounded-full bg-cyan-500/50 inline-block" />
+        <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
         A2UI · type:approval · AG-UI feedback loop · rendered at runtime
       </div>
     </div>

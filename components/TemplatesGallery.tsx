@@ -17,7 +17,7 @@ interface Template {
   agentId: string;
   prompt: string;
   icon: React.ComponentType<{ className?: string }>;
-  accent: "violet" | "cyan" | "emerald" | "amber" | "blue";
+  accent: "white" | "cyan" | "emerald" | "amber" | "blue";
   tag: string;
 }
 
@@ -59,7 +59,7 @@ const TEMPLATES: Template[] = [
     prompt:
       "I have raw sales data I want analysed first, then I'd like to evaluate whether the dashboard would make a good hackathon submission.",
     icon: Network,
-    accent: "violet",
+    accent: "white",
     tag: "Orchestrator",
   },
   {
@@ -74,7 +74,7 @@ const TEMPLATES: Template[] = [
 ];
 
 const ACCENT: Record<Template["accent"], { ring: string; text: string; bg: string }> = {
-  violet: { ring: "ring-violet-500/30", text: "text-violet-300", bg: "bg-violet-500/10" },
+  white: { ring: "ring-white/20", text: "text-white", bg: "bg-white/10" },
   cyan: { ring: "ring-cyan-500/30", text: "text-cyan-300", bg: "bg-cyan-500/10" },
   emerald: { ring: "ring-emerald-500/30", text: "text-emerald-300", bg: "bg-emerald-500/10" },
   amber: { ring: "ring-amber-500/30", text: "text-amber-300", bg: "bg-amber-500/10" },

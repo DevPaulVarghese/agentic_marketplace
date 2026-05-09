@@ -137,8 +137,8 @@ export default function CodeReviewPanel({ descriptor }: { descriptor: CodeReview
                     </div>
                     <p className="text-sm text-slate-300">{comment.message}</p>
                     {comment.suggestion && (
-                      <p className="text-xs text-slate-400 mt-1 italic">
-                        💡 {comment.suggestion}
+                      <p className="text-xs text-slate-400 mt-1 italic flex items-center gap-1">
+                        <Lightbulb className="w-3 h-3 inline-block shrink-0" /> {comment.suggestion}
                       </p>
                     )}
                   </div>

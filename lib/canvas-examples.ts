@@ -1,0 +1,185 @@
+import type { CanvasItem } from "./canvas-types";
+
+export type ExampleCanvasItem = Omit<CanvasItem, "id" | "createdAt">;
+
+export interface CanvasExample {
+  name: string;
+  description: string;
+  items: ExampleCanvasItem[];
+}
+
+export const CANVAS_EXAMPLES: CanvasExample[] = [
+  {
+    name: "SaaS Analytics Dashboard",
+    description: "A complete SaaS metrics dashboard with KPIs, charts, and customer data",
+    items: [
+      {
+        type: "text",
+        x: 10,
+        y: 10,
+        width: 840,
+        height: 50,
+        zIndex: 0,
+        locked: false,
+        props: { content: "SaaS Analytics Dashboard — Q1 2026", variant: "heading" },
+      },
+      {
+        type: "metric",
+        x: 10,
+        y: 70,
+        width: 200,
+        height: 120,
+        zIndex: 0,
+        locked: false,
+        props: { label: "Monthly Recurring Revenue", value: "$284K", unit: "", change: "+12.4%", trend: "up" },
+      },
+      {
+        type: "metric",
+        x: 220,
+        y: 70,
+        width: 200,
+        height: 120,
+        zIndex: 0,
+        locked: false,
+        props: { label: "Active Users", value: "18,420", unit: "", change: "+8.2%", trend: "up" },
+      },
+      {
+        type: "metric",
+        x: 430,
+        y: 70,
+        width: 200,
+        height: 120,
+        zIndex: 0,
+        locked: false,
+        props: { label: "Churn Rate", value: "2.1", unit: "%", change: "-0.3%", trend: "down" },
+      },
+      {
+        type: "metric",
+        x: 640,
+        y: 70,
+        width: 200,
+        height: 120,
+        zIndex: 0,
+        locked: false,
+        props: { label: "Net Promoter Score", value: "72", unit: "", change: "+5pts", trend: "up" },
+      },
+      {
+        type: "divider",
+        x: 10,
+        y: 200,
+        width: 840,
+        height: 30,
+        zIndex: 0,
+        locked: false,
+        props: { label: "Revenue & Growth" },
+      },
+      {
+        type: "chart",
+        x: 10,
+        y: 240,
+        width: 410,
+        height: 280,
+        zIndex: 0,
+        locked: false,
+        props: {
+          title: "Monthly Revenue",
+          chartType: "bar",
+          xKey: "month",
+          yKey: "revenue",
+          color: "#e2e8f0",
+          data: [
+            { month: "Sep", revenue: 198000 },
+            { month: "Oct", revenue: 212000 },
+            { month: "Nov", revenue: 225000 },
+            { month: "Dec", revenue: 241000 },
+            { month: "Jan", revenue: 258000 },
+            { month: "Feb", revenue: 271000 },
+            { month: "Mar", revenue: 284000 },
+          ],
+        },
+      },
+      {
+        type: "chart",
+        x: 430,
+        y: 240,
+        width: 410,
+        height: 280,
+        zIndex: 0,
+        locked: false,
+        props: {
+          title: "User Growth",
+          chartType: "line",
+          xKey: "month",
+          yKeys: ["users", "active"],
+          data: [
+            { month: "Sep", users: 12400, active: 9800 },
+            { month: "Oct", users: 13200, active: 10600 },
+            { month: "Nov", users: 14100, active: 11500 },
+            { month: "Dec", users: 15300, active: 12200 },
+            { month: "Jan", users: 16500, active: 13900 },
+            { month: "Feb", users: 17600, active: 15100 },
+            { month: "Mar", users: 18420, active: 16300 },
+          ],
+        },
+      },
+      {
+        type: "chart",
+        x: 10,
+        y: 530,
+        width: 410,
+        height: 280,
+        zIndex: 0,
+        locked: false,
+        props: {
+          title: "Revenue by Plan",
+          chartType: "pie",
+          data: [
+            { name: "Enterprise", value: 142000 },
+            { name: "Pro", value: 85200 },
+            { name: "Starter", value: 42600 },
+            { name: "Free Trial", value: 14200 },
+          ],
+        },
+      },
+      {
+        type: "table",
+        x: 430,
+        y: 530,
+        width: 410,
+        height: 280,
+        zIndex: 0,
+        locked: false,
+        props: {
+          columns: [
+            { key: "name", label: "Customer" },
+            { key: "plan", label: "Plan" },
+            { key: "mrr", label: "MRR" },
+            { key: "health", label: "Health" },
+          ],
+          data: [
+            { name: "Acme Corp", plan: "Enterprise", mrr: "$12,400", health: "Healthy" },
+            { name: "Globex Inc", plan: "Enterprise", mrr: "$9,800", health: "Healthy" },
+            { name: "Initech", plan: "Pro", mrr: "$4,200", health: "At Risk" },
+            { name: "Umbrella Co", plan: "Enterprise", mrr: "$8,600", health: "Healthy" },
+            { name: "Stark Labs", plan: "Pro", mrr: "$3,400", health: "Healthy" },
+            { name: "Wayne Ent", plan: "Enterprise", mrr: "$11,200", health: "Expanding" },
+            { name: "Cyberdyne", plan: "Pro", mrr: "$2,800", health: "At Risk" },
+          ],
+        },
+      },
+      {
+        type: "text",
+        x: 10,
+        y: 820,
+        width: 840,
+        height: 80,
+        zIndex: 0,
+        locked: false,
+        props: {
+          content:
+            "Key Takeaways:\n• MRR grew 43% over the past 7 months with consistent month-over-month acceleration\n• Active user ratio improved from 79% to 88%, signaling strong product engagement\n• Enterprise segment drives 50% of revenue — focus retention efforts on top accounts",
+        },
+      },
+    ],
+  },
+];

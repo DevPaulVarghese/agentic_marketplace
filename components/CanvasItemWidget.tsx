@@ -13,7 +13,7 @@ interface Props {
   scale: number;
 }
 
-const COLORS = ["#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#ec4899"];
+const COLORS = ["#e2e8f0", "#06b6d4", "#10b981", "#f59e0b", "#ef4444", "#ec4899"];
 
 // ─── Sub-renderers ─────────────────────────────────────────────────────────────
 

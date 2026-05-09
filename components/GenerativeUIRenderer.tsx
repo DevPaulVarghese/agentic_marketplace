@@ -50,7 +50,7 @@ export default function GenerativeUIRenderer({ descriptor, onRespond }: Props) {
                   item.type === "warning"
                     ? "bg-amber-500/5 border-amber-500/20"
                     : item.type === "finding"
-                    ? "bg-violet-500/5 border-violet-500/20"
+                    ? "bg-white/5 border-white/10"
                     : item.type === "recommendation"
                     ? "bg-blue-500/5 border-blue-500/20"
                     : "bg-slate-800/30 border-slate-700/50"
@@ -62,7 +62,7 @@ export default function GenerativeUIRenderer({ descriptor, onRespond }: Props) {
             ))}
           </div>
           <div className="flex items-center gap-2 text-[10px] text-slate-600 font-mono">
-            <span className="w-1.5 h-1.5 rounded-full bg-violet-500/50 inline-block" />
+            <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
             A2UI · type:insights · rendered at runtime
           </div>
         </div>
@@ -85,7 +85,7 @@ export default function GenerativeUIRenderer({ descriptor, onRespond }: Props) {
 
     case "canvas-item":
       return (
-        <div className="p-3 rounded-xl bg-slate-800/30 border border-violet-500/20 a2ui-enter">
+        <div className="p-3 rounded-xl bg-slate-800/30 border border-white/10 a2ui-enter">
           <p className="text-xs text-slate-500 font-mono mb-1">canvas-item · {descriptor.itemType}</p>
           <pre className="text-xs text-slate-400 overflow-auto max-h-40">
             {JSON.stringify(descriptor.props, null, 2)}

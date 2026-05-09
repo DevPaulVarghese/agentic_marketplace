@@ -85,7 +85,7 @@ export default function GenUICanvas() {
               >
                 {/* Selection outline */}
                 {selectedId === item.id && (
-                  <div className="absolute inset-0 ring-2 ring-violet-500 ring-offset-1 ring-offset-transparent rounded-lg pointer-events-none z-10" />
+                  <div className="absolute inset-0 ring-2 ring-white ring-offset-1 ring-offset-transparent rounded-lg pointer-events-none z-10" />
                 )}
 
                 {/* Item toolbar */}

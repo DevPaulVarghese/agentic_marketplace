@@ -63,9 +63,9 @@ export default function Navbar() {
           )}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="relative">
-              <div className="absolute -inset-1 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 opacity-50 blur group-hover:opacity-80 transition-opacity" />
-              <div className="relative w-7 h-7 rounded-lg bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-white" />
+              <div className="absolute -inset-1 rounded-lg bg-white/30 opacity-50 blur group-hover:opacity-80 transition-opacity" />
+              <div className="relative w-7 h-7 rounded-lg bg-white flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-black" />
               </div>
             </div>
             <span className="font-semibold text-white text-sm">
@@ -91,7 +91,7 @@ export default function Navbar() {
                     className={cn(
                       "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors",
                       pathname === link.href
-                        ? "bg-violet-500/10 text-violet-300 border border-violet-500/20"
+                        ? "bg-white/10 text-white border border-white/20"
                         : "text-slate-400 hover:text-slate-200"
                     )}
                   >
@@ -109,7 +109,7 @@ export default function Navbar() {
             <button
               onClick={triggerTour}
               data-walkthrough="help-button"
-              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-violet-300 hover:bg-violet-500/10 border border-transparent hover:border-violet-500/20 transition-all"
+              className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-white hover:bg-white/10 border border-transparent hover:border-white/20 transition-all"
             >
               <HelpCircle className="w-3.5 h-3.5" />
               Tour

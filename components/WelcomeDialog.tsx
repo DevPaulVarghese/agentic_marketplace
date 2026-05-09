@@ -52,15 +52,15 @@ export default function WelcomeDialog({ onStartTour }: Props) {
     >
       <div className="flex flex-col items-center text-center pt-2">
         <div className="relative mb-5">
-          <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-cyan-500 blur-2xl opacity-50" />
-          <div className="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-violet-500 to-cyan-500 flex items-center justify-center">
-            <Sparkles className="w-8 h-8 text-white" />
+          <div className="absolute inset-0 bg-white/30 blur-2xl opacity-50" />
+          <div className="relative w-16 h-16 rounded-2xl bg-white flex items-center justify-center">
+            <Sparkles className="w-8 h-8 text-black" />
           </div>
         </div>
 
         <h1 className="text-2xl font-bold text-white mb-2">
           Welcome to the{" "}
-          <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-white to-slate-300 bg-clip-text text-transparent">
             Agentic Marketplace
           </span>
         </h1>
@@ -76,7 +76,7 @@ export default function WelcomeDialog({ onStartTour }: Props) {
               icon: Compass,
               label: "Browse Agents",
               body: "4 specialist agents that render their own UI",
-              color: "violet",
+              color: "slate",
             },
             {
               icon: Layers,
@@ -97,7 +97,7 @@ export default function WelcomeDialog({ onStartTour }: Props) {
                 key={card.label}
                 className="p-4 rounded-xl bg-slate-800/40 border border-slate-700/50 text-left"
               >
-                <Icon className="w-4 h-4 text-violet-400 mb-2" />
+                <Icon className="w-4 h-4 text-white mb-2" />
                 <p className="text-xs font-semibold text-white mb-1">{card.label}</p>
                 <p className="text-[11px] text-slate-400 leading-relaxed">
                   {card.body}
@@ -117,7 +117,7 @@ export default function WelcomeDialog({ onStartTour }: Props) {
         <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
           <button
             onClick={startTour}
-            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-white text-sm font-medium shadow-lg shadow-violet-500/30 w-full sm:w-auto transition-all"
+            className="flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-black text-sm font-medium shadow-lg shadow-white/20 w-full sm:w-auto transition-all"
           >
             <Rocket className="w-4 h-4" />
             Take the 60-second tour

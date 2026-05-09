@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import type { DynamicFormDescriptor, FormField } from "@/lib/a2ui-types";
 
 const INPUT_BASE =
-  "w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-violet-500/50 transition-colors";
+  "w-full bg-slate-800 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-300 placeholder:text-slate-600 focus:outline-none focus:border-white/40 transition-colors";
 
 function FieldRenderer({
   field,
@@ -77,7 +77,7 @@ function FieldRenderer({
                     : selected.filter((v) => v !== opt.value);
                   onChange(next);
                 }}
-                className="rounded border-slate-600 bg-slate-800 accent-violet-500"
+                className="rounded border-slate-600 bg-slate-800 accent-white"
               />
               <span className="text-sm text-slate-300">{opt.label}</span>
             </label>
@@ -105,14 +105,14 @@ function FieldRenderer({
           aria-checked={on}
           onClick={() => onChange(!on)}
           className={cn(
-            "relative w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-violet-500",
-            on ? "bg-violet-600" : "bg-slate-700"
+            "relative w-11 h-6 rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white",
+            on ? "bg-white" : "bg-slate-700"
           )}
         >
           <span
             className={cn(
-              "absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform",
-              on ? "translate-x-5" : "translate-x-0"
+              "absolute top-0.5 left-0.5 w-5 h-5 rounded-full shadow transition-transform",
+              on ? "translate-x-5 bg-black" : "translate-x-0 bg-slate-400"
             )}
           />
         </button>
@@ -130,11 +130,11 @@ function FieldRenderer({
             max={field.max ?? 100}
             step={field.step ?? 1}
             onChange={(e) => onChange(Number(e.target.value))}
-            className="w-full accent-violet-500 cursor-pointer"
+            className="w-full accent-white cursor-pointer"
           />
           <div className="flex justify-between text-xs text-slate-500">
             <span>{field.min ?? 0}</span>
-            <span className="text-violet-400 font-mono">{num}</span>
+            <span className="text-white font-mono">{num}</span>
             <span>{field.max ?? 100}</span>
           </div>
         </div>
@@ -146,7 +146,7 @@ function FieldRenderer({
         <input
           type="file"
           onChange={(e) => onChange(e.target.files?.[0]?.name ?? "")}
-          className="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-violet-500/20 file:text-violet-300 file:text-xs file:cursor-pointer cursor-pointer"
+          className="w-full text-xs text-slate-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-white/10 file:text-slate-200 file:text-xs file:cursor-pointer cursor-pointer"
         />
       );
 
@@ -216,7 +216,7 @@ export default function DynamicForm({ descriptor, onSubmit, onCancel }: Props) {
           {JSON.stringify(values, null, 2)}
         </pre>
         <div className="flex items-center justify-center gap-2 text-[10px] text-slate-600 font-mono">
-          <span className="w-1.5 h-1.5 rounded-full bg-cyan-500/50 inline-block" />
+          <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
           AG-UI · form values → agent feedback loop
         </div>
       </div>
@@ -261,7 +261,7 @@ export default function DynamicForm({ descriptor, onSubmit, onCancel }: Props) {
         <div className="flex items-center gap-3 pt-2">
           <button
             type="submit"
-            className="px-4 py-2 rounded-lg bg-violet-600 hover:bg-violet-500 text-white text-sm font-medium transition-colors"
+            className="px-4 py-2 rounded-lg bg-white hover:bg-slate-200 text-black text-sm font-medium transition-colors"
           >
             {descriptor.submitLabel}
           </button>
@@ -278,7 +278,7 @@ export default function DynamicForm({ descriptor, onSubmit, onCancel }: Props) {
       </form>
 
       <div className="flex items-center gap-2 text-[10px] text-slate-600 font-mono">
-        <span className="w-1.5 h-1.5 rounded-full bg-violet-500/50 inline-block" />
+        <span className="w-1.5 h-1.5 rounded-full bg-white/50 inline-block" />
         A2UI · type:form · rendered at runtime
       </div>
     </div>

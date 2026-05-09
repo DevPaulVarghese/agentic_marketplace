@@ -27,7 +27,7 @@ const TOUR_STEPS: WalkthroughStep[] = [
     body: (
       <>
         Each card here is a specialist agent powered by{" "}
-        <span className="text-violet-300 font-medium">Google Gemini</span>. They
+        <span className="text-white font-medium">Google Gemini</span>. They
         don&apos;t reply with paragraphs — they emit typed{" "}
         <span className="text-cyan-300 font-mono text-[12px]">A2UI</span>{" "}
         descriptors that the page renders into interactive UI in real time.
@@ -74,25 +74,25 @@ const TOUR_STEPS: WalkthroughStep[] = [
 const PROTOCOLS = [
   {
     name: "A2UI",
-    color: "violet" as const,
+    color: "white" as const,
     desc: "Typed component descriptors agents emit at runtime",
     long: "A discriminated-union JSON schema that maps cleanly onto React components. The agent picks a `type` and the renderer takes over.",
   },
   {
     name: "AG-UI",
-    color: "cyan" as const,
+    color: "slate" as const,
     desc: "Streaming transport layer — agent state to frontend",
     long: "CopilotKit's Agent-UI streaming protocol pushes intermediate state, tool results, and renderAndWaitForResponse loops back to the browser as they happen.",
   },
   {
     name: "CopilotKit",
-    color: "emerald" as const,
+    color: "white" as const,
     desc: "React framework wiring agents to generative UI",
     long: "useCopilotAction defines a typed function the agent can call. The handler runs in the browser, mutates UI state, and returns a tool result — no chat needed.",
   },
   {
     name: "MCP",
-    color: "amber" as const,
+    color: "slate" as const,
     desc: "Model Context Protocol tools powering each agent",
     long: "Two MCP servers (port 3001 marketplace, 3002 shadcn) expose typed tools the agent can call: analyze_data, evaluate_project, build_declarative_ui, and more.",
   },
@@ -196,23 +196,23 @@ export default function MarketplacePage() {
       {/* Hero */}
       <section className="relative pt-20 pb-16 px-6 overflow-hidden">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="aurora-blob absolute -top-20 left-1/4 w-[600px] h-[400px] bg-violet-600/20 rounded-full blur-3xl" />
+          <div className="aurora-blob absolute -top-20 left-1/4 w-[600px] h-[400px] bg-white/10 rounded-full blur-3xl" />
           <div
-            className="aurora-blob absolute -top-10 right-1/4 w-[500px] h-[400px] bg-cyan-500/15 rounded-full blur-3xl"
+            className="aurora-blob absolute -top-10 right-1/4 w-[500px] h-[400px] bg-slate-400/10 rounded-full blur-3xl"
             style={{ animationDelay: "-7s" }}
           />
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#0c0e22_1px,transparent_1px),linear-gradient(to_bottom,#0c0e22_1px,transparent_1px)] bg-[size:48px_48px] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-40" />
         </div>
 
         <div className="relative max-w-5xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-500/10 border border-violet-500/30 text-violet-300 text-xs font-medium mb-6 backdrop-blur-sm">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/20 text-white text-xs font-medium mb-6 backdrop-blur-sm">
             <Sparkles className="w-3 h-3" />
             Generative UI · AI Tinkerers EIN Hackathon · May 2026
           </div>
 
           <h1 className="text-5xl sm:text-6xl font-bold tracking-tight text-white mb-5 leading-[1.1]">
             Agents that{" "}
-            <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-cyan-400 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-r from-white via-slate-300 to-white bg-clip-text text-transparent">
               render their own UI
             </span>
           </h1>
@@ -220,16 +220,16 @@ export default function MarketplacePage() {
             Every dashboard, form, scoring panel, and approval flow you see is
             generated at runtime by an AI agent — no chatboxes, no templates.
             Powered by{" "}
-            <span className="text-violet-300 font-medium">Google Gemini</span>{" "}
-            via <span className="text-cyan-300 font-medium">A2UI</span>,{" "}
-            <span className="text-emerald-300 font-medium">AG-UI</span>, and{" "}
-            <span className="text-amber-300 font-medium">MCP</span>.
+            <span className="text-white font-medium">Google Gemini</span>{" "}
+            via <span className="text-slate-200 font-medium">A2UI</span>,{" "}
+            <span className="text-slate-200 font-medium">AG-UI</span>, and{" "}
+            <span className="text-slate-200 font-medium">MCP</span>.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 mb-10">
             <button
               onClick={() => setTourOpen(true)}
-              className="group flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-500 to-cyan-500 hover:from-violet-400 hover:to-cyan-400 text-white text-sm font-medium shadow-lg shadow-violet-500/30 transition-all"
+              className="group flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-black text-sm font-medium shadow-lg shadow-white/20 transition-all"
             >
               <PlayCircle className="w-4 h-4" />
               Take the 60-second tour
@@ -265,10 +265,8 @@ export default function MarketplacePage() {
                   <span
                     className={cn(
                       "w-2 h-2 rounded-full inline-block",
-                      p.color === "violet" && "bg-violet-500",
-                      p.color === "cyan" && "bg-cyan-500",
-                      p.color === "emerald" && "bg-emerald-500",
-                      p.color === "amber" && "bg-amber-500"
+                      p.color === "white" && "bg-white",
+                      p.color === "slate" && "bg-slate-400"
                     )}
                   />
                   {p.name}
@@ -300,8 +298,8 @@ export default function MarketplacePage() {
               className={cn(
                 "flex items-center gap-2 px-3 py-1.5 rounded-lg border text-xs transition-all",
                 showOrchestrator
-                  ? "bg-violet-500/15 border-violet-500/40 text-violet-200"
-                  : "bg-slate-800 border-slate-700 text-slate-300 hover:border-violet-500/50 hover:text-violet-300"
+                  ? "bg-white/10 border-white/30 text-white"
+                  : "bg-slate-800 border-slate-700 text-slate-300 hover:border-white/40 hover:text-white"
               )}
             >
               <Network className="w-3 h-3" />
@@ -350,11 +348,8 @@ export default function MarketplacePage() {
                 <span
                   className={cn(
                     "text-xs font-mono font-bold px-2 py-0.5 rounded inline-block",
-                    p.color === "violet" && "text-violet-400 bg-violet-500/10",
-                    p.color === "cyan" && "text-cyan-400 bg-cyan-500/10",
-                    p.color === "emerald" &&
-                      "text-emerald-400 bg-emerald-500/10",
-                    p.color === "amber" && "text-amber-400 bg-amber-500/10"
+                    p.color === "white" && "text-white bg-white/10",
+                    p.color === "slate" && "text-slate-300 bg-slate-500/10"
                   )}
                 >
                   {p.name}
@@ -370,8 +365,8 @@ export default function MarketplacePage() {
 
       {/* Get-started footer banner */}
       <section className="px-6 pb-16 max-w-6xl mx-auto">
-        <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-gradient-to-br from-slate-900 via-violet-900/10 to-slate-900 p-6 sm:p-8">
-          <div className="aurora-blob absolute -top-20 -right-20 w-[300px] h-[300px] bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative rounded-2xl overflow-hidden border border-slate-800 bg-gradient-to-br from-slate-900 via-slate-800/30 to-slate-900 p-6 sm:p-8">
+          <div className="aurora-blob absolute -top-20 -right-20 w-[300px] h-[300px] bg-white/5 rounded-full blur-3xl pointer-events-none" />
           <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
             <div className="flex-1">
               <div className="flex items-center gap-2 text-amber-400 mb-2">
