@@ -3,23 +3,21 @@ import { getAgent } from "@/lib/agent-registry";
 import AgentWorkspace from "@/components/AgentWorkspace";
 
 interface Props {
-  params: { id: string };
-  searchParams: { context?: string };
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ context?: string }>;
 }
 
-export default function AgentPage({ params, searchParams }: Props) {
-  const agent = getAgent(params.id);
+export default async function AgentPage({ params, searchParams }: Props) {
+  const { id } = await params;
+  const { context } = await searchParams;
+
+  const agent = getAgent(id);
 
   if (!agent || agent.status === "coming-soon") {
     notFound();
   }
 
-  return (
-    <AgentWorkspace
-      agent={agent}
-      initialContext={searchParams.context}
-    />
-  );
+  return <AgentWorkspace agent={agent} initialContext={context} />;
 }
 
 export async function generateStaticParams() {

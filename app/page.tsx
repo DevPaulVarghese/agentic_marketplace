@@ -55,19 +55,7 @@ export default function MarketplacePage() {
 
       setHighlightedAgent(agentId);
       setTimeout(() => router.push(url), 600);
-      return `Routing to ${agent.name}...`;
-    },
-    render: ({ status, args }) => {
-      if (status === "inProgress" || status === "executing") {
-        const agent = AGENTS.find((a) => a.id === args.agentId);
-        return (
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-violet-500/10 border border-violet-500/30 text-sm text-violet-300 a2ui-enter">
-            <Zap className="w-4 h-4 animate-pulse" />
-            <span>Routing to {agent?.name ?? args.agentId}…</span>
-          </div>
-        );
-      }
-      return null;
+      return `Routing to ${agent.name}`;
     },
   });
 
@@ -88,16 +76,12 @@ export default function MarketplacePage() {
         description: "Why these agents are relevant",
       },
     ],
-    render: ({ args }) => {
-      if (args.agentIds?.length) {
-        args.agentIds.forEach((id: string) => setHighlightedAgent(id));
+    handler: async ({ agentIds, reason }) => {
+      if (agentIds?.length) {
+        // highlight the last one (or first) so only one glows at a time
+        setHighlightedAgent(agentIds[0]);
       }
-      return (
-        <div className="p-3 rounded-lg bg-slate-800/50 border border-slate-700 text-sm text-slate-300 a2ui-enter">
-          <p className="font-medium text-white mb-1">Recommended agents</p>
-          <p>{args.reason}</p>
-        </div>
-      );
+      return reason ?? "Agents highlighted";
     },
   });
 

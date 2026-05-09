@@ -1,7 +1,7 @@
 import {
   CopilotRuntime,
   AnthropicAdapter,
-  copilotRuntimeNextJSAppRouterHandler,
+  copilotRuntimeNextJSAppRouterEndpoint,
 } from "@copilotkit/runtime";
 
 const MODEL = "claude-sonnet-4-6";
@@ -46,7 +46,7 @@ function buildRuntime() {
 
 // ─── Route Handler ────────────────────────────────────────────────────────────
 
-const handler = copilotRuntimeNextJSAppRouterHandler({
+const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
   runtime: buildRuntime(),
   serviceAdapter: new AnthropicAdapter({
     model: MODEL,
@@ -54,5 +54,5 @@ const handler = copilotRuntimeNextJSAppRouterHandler({
   endpoint: "/api/copilotkit",
 });
 
-export const POST = handler;
-export const GET = handler;
+export const POST = handleRequest;
+export const GET = handleRequest;

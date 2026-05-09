@@ -13,8 +13,8 @@ function Bar({ className }: { className?: string }) {
   return <div className={cn("skeleton rounded h-3", className)} />;
 }
 
-function Block({ className }: { className?: string }) {
-  return <div className={cn("skeleton rounded-lg", className)} />;
+function Block({ className, children }: { className?: string; children?: React.ReactNode }) {
+  return <div className={cn("skeleton rounded-lg", className)}>{children}</div>;
 }
 
 export default function LoadingSkeleton({ type = "generic", className }: Props) {
