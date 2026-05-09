@@ -4,41 +4,44 @@ import {
   EmptyAdapter,
 } from "@copilotkit/runtime";
 import { BuiltInAgent } from "@copilotkit/runtime/v2";
+import { getApiKey } from "@/lib/api-key-store";
 
-// ─── Default agent ────────────────────────────────────────────────────────────
-// CopilotKit v1.57+ requires an explicit `agents.default` entry — the bare
-// service-adapter mode no longer satisfies the runtime sync that the React
-// `useAgent('default')` hook performs on every page load.
-
-function buildDefaultAgent() {
+function buildRuntime() {
   const model =
     (process.env.GEMINI_MODEL as `google/${string}`) ||
     "google/gemini-2.5-flash";
 
-  return new BuiltInAgent({
+  const apiKey = getApiKey();
+
+  const agent = new BuiltInAgent({
     model: model.startsWith("google/") ? model : `google/${model}`,
-    apiKey: process.env.GOOGLE_AI_KEY,
+    apiKey,
     forwardSystemMessages: true,
   });
-}
 
-// ─── Runtime factory ──────────────────────────────────────────────────────────
-
-function buildRuntime() {
   const mcpUrl = process.env.MCP_SERVER_URL || "http://localhost:3001";
   return new CopilotRuntime({
-    agents: { default: buildDefaultAgent() },
+    agents: { default: agent },
     remoteEndpoints: [{ url: `${mcpUrl}/mcp` }],
   });
 }
 
-// ─── Route handler ────────────────────────────────────────────────────────────
+export async function POST(req: Request) {
+  const runtime = buildRuntime();
+  const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
+    runtime,
+    serviceAdapter: new EmptyAdapter(),
+    endpoint: "/api/copilotkit",
+  });
+  return handleRequest(req);
+}
 
-const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
-  runtime: buildRuntime(),
-  serviceAdapter: new EmptyAdapter(),
-  endpoint: "/api/copilotkit",
-});
-
-export const POST = handleRequest;
-export const GET = handleRequest;
+export async function GET(req: Request) {
+  const runtime = buildRuntime();
+  const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
+    runtime,
+    serviceAdapter: new EmptyAdapter(),
+    endpoint: "/api/copilotkit",
+  });
+  return handleRequest(req);
+}

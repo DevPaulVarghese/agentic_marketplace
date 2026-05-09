@@ -3,12 +3,13 @@ import {
   type GenerateContentRequest,
   type GenerationConfig,
 } from "@google/generative-ai";
+import { getApiKey } from "@/lib/api-key-store";
 
 // ─── Client ────────────────────────────────────────────────────────────────────
 
 function getClient() {
-  const key = process.env.GOOGLE_AI_KEY;
-  if (!key) throw new Error("GOOGLE_AI_KEY is not set");
+  const key = getApiKey();
+  if (!key) throw new Error("GOOGLE_AI_KEY is not set — add it via the settings icon in the navbar");
   return new GoogleGenerativeAI(key);
 }
 
