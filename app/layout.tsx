@@ -7,10 +7,10 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "EIN Agentic Marketplace",
+  title: "Agentic Marketplace",
   description:
-    "Agents that render interactive UI at runtime — no chatboxes, no templates. Built for the Generative UI Global Hackathon.",
-  keywords: ["generative UI", "AI agents", "CopilotKit", "A2UI", "AG-UI", "MCP"],
+    "Agents that render interactive UI at runtime — no chatboxes, no templates. Powered by Google AI Studio (Gemini), CopilotKit, A2UI, AG-UI, and MCP.",
+  keywords: ["generative UI", "AI agents", "CopilotKit", "A2UI", "AG-UI", "MCP", "Gemini"],
 };
 
 export default function RootLayout({

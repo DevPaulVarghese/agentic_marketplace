@@ -1,0 +1,28 @@
+# Build artefacts
+.next
+out
+build
+
+# Dependencies (installed fresh in image)
+node_modules
+
+# Dev + secrets
+.env*.local
+.env
+.env.docker
+.git
+.gitignore
+
+# Editor / OS
+.DS_Store
+*.pem
+.vscode
+.idea
+
+# Docs & examples (keep image small)
+github_examples
+terraform
+
+# Logs
+npm-debug.log*
+yarn-debug.log*

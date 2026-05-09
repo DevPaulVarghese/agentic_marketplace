@@ -6,6 +6,10 @@ import ScoringDashboard from "./ui/ScoringDashboard";
 import ApprovalFlow from "./ui/ApprovalFlow";
 import CodeReviewPanel from "./ui/CodeReviewPanel";
 import LoadingSkeleton from "./ui/LoadingSkeleton";
+import ControlledComponentView from "./ui/ControlledComponentView";
+import DeclarativeUIView from "./ui/DeclarativeUIView";
+import DynamicForm from "./ui/DynamicForm";
+import IframeAppShell from "./IframeAppShell";
 
 interface Props {
   descriptor: A2UIDescriptor;
@@ -33,12 +37,13 @@ export default function GenerativeUIRenderer({ descriptor, onRespond }: Props) {
     case "code-review":
       return <CodeReviewPanel descriptor={descriptor} />;
 
-    case "insights":
+    case "insights": {
+      const items = Array.isArray(descriptor.items) ? descriptor.items : [];
       return (
         <div className="space-y-3 a2ui-enter">
-          <h3 className="text-lg font-bold text-white">{descriptor.title}</h3>
+          <h3 className="text-lg font-bold text-white">{descriptor.title ?? "Insights"}</h3>
           <div className="space-y-2">
-            {descriptor.items.map((item) => (
+            {items.map((item) => (
               <div
                 key={item.id}
                 className={`p-4 rounded-xl border a2ui-enter ${
@@ -62,12 +67,41 @@ export default function GenerativeUIRenderer({ descriptor, onRespond }: Props) {
           </div>
         </div>
       );
+    }
 
     case "form":
       return (
-        <div className="p-4 rounded-xl bg-slate-800/30 border border-slate-700/50 a2ui-enter">
-          <p className="text-sm text-slate-400">Form renderer coming soon</p>
+        <DynamicForm
+          descriptor={descriptor}
+          onSubmit={(values) => onRespond?.(JSON.stringify(values, null, 2))}
+        />
+      );
+
+    case "controlled":
+      return <ControlledComponentView descriptor={descriptor} />;
+
+    case "declarative":
+      return <DeclarativeUIView descriptor={descriptor} />;
+
+    case "canvas-item":
+      return (
+        <div className="p-3 rounded-xl bg-slate-800/30 border border-violet-500/20 a2ui-enter">
+          <p className="text-xs text-slate-500 font-mono mb-1">canvas-item · {descriptor.itemType}</p>
+          <pre className="text-xs text-slate-400 overflow-auto max-h-40">
+            {JSON.stringify(descriptor.props, null, 2)}
+          </pre>
         </div>
+      );
+
+    case "iframe":
+      return (
+        <IframeAppShell
+          src={descriptor.src}
+          title={descriptor.title}
+          height={descriptor.height ?? 400}
+          initialData={descriptor.initialData}
+          className="a2ui-enter"
+        />
       );
 
     default:

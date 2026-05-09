@@ -19,7 +19,9 @@ const RISK_CONFIG = {
 };
 
 export default function CodeReviewPanel({ descriptor }: { descriptor: CodeReviewDescriptor }) {
-  const { title, language, diff, comments, summary, riskLevel } = descriptor;
+  const { title, language, summary, riskLevel } = descriptor;
+  const diff = Array.isArray(descriptor.diff) ? descriptor.diff : [];
+  const comments = Array.isArray(descriptor.comments) ? descriptor.comments : [];
 
   return (
     <div className="space-y-4 a2ui-enter">

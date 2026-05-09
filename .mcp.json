@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "marketplace": {
+      "url": "http://localhost:3001/mcp",
+      "description": "Agentic Marketplace MCP server — data analysis, evaluation, code review, routing tools"
+    },
+    "shadcn": {
+      "url": "http://localhost:3002/mcp",
+      "description": "shadcn/ui registry MCP server — component catalog, design tokens, theme management"
+    }
+  }
+}

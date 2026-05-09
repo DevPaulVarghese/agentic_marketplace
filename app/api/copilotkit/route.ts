@@ -1,56 +1,42 @@
 import {
   CopilotRuntime,
-  AnthropicAdapter,
   copilotRuntimeNextJSAppRouterEndpoint,
+  EmptyAdapter,
 } from "@copilotkit/runtime";
+import { BuiltInAgent } from "@copilotkit/runtime/v2";
 
-const MODEL = "claude-sonnet-4-6";
+// ─── Default agent ────────────────────────────────────────────────────────────
+// CopilotKit v1.57+ requires an explicit `agents.default` entry — the bare
+// service-adapter mode no longer satisfies the runtime sync that the React
+// `useAgent('default')` hook performs on every page load.
 
-// ─── MCP Tool Bridge ──────────────────────────────────────────────────────────
-// Fetches tools from the MCP server and registers them in the runtime.
-// The MCP server runs separately on MCP_SERVER_URL (default: http://localhost:3001).
+function buildDefaultAgent() {
+  const model =
+    (process.env.GEMINI_MODEL as `google/${string}`) ||
+    "google/gemini-2.5-flash";
 
-async function getMCPTools() {
-  const mcpUrl = process.env.MCP_SERVER_URL || "http://localhost:3001";
-  try {
-    const res = await fetch(`${mcpUrl}/tools/list`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: {} }),
-      signal: AbortSignal.timeout(2000),
-    });
-    if (!res.ok) return [];
-    const data = await res.json();
-    return data.result?.tools ?? [];
-  } catch {
-    // MCP server not running — continue without MCP tools
-    return [];
-  }
-}
-
-// ─── Runtime Factory ──────────────────────────────────────────────────────────
-
-function buildRuntime() {
-  return new CopilotRuntime({
-    // Remote MCP endpoint — CopilotKit will forward tool calls to the MCP server
-    // when the server is available
-    remoteEndpoints: process.env.MCP_SERVER_URL
-      ? [
-          {
-            url: `${process.env.MCP_SERVER_URL}/mcp`,
-          },
-        ]
-      : [],
+  return new BuiltInAgent({
+    model: model.startsWith("google/") ? model : `google/${model}`,
+    apiKey: process.env.GOOGLE_AI_KEY,
+    forwardSystemMessages: true,
   });
 }
 
-// ─── Route Handler ────────────────────────────────────────────────────────────
+// ─── Runtime factory ──────────────────────────────────────────────────────────
+
+function buildRuntime() {
+  const mcpUrl = process.env.MCP_SERVER_URL || "http://localhost:3001";
+  return new CopilotRuntime({
+    agents: { default: buildDefaultAgent() },
+    remoteEndpoints: [{ url: `${mcpUrl}/mcp` }],
+  });
+}
+
+// ─── Route handler ────────────────────────────────────────────────────────────
 
 const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
   runtime: buildRuntime(),
-  serviceAdapter: new AnthropicAdapter({
-    model: MODEL,
-  }),
+  serviceAdapter: new EmptyAdapter(),
   endpoint: "/api/copilotkit",
 });
 

@@ -1,5 +1,5 @@
 /**
- * EIN Agentic Marketplace — MCP Server
+ * Agentic Marketplace — MCP Server
  *
  * Implements the Model Context Protocol (MCP) over HTTP.
  * Provides tools that agents use via the CopilotKit runtime.

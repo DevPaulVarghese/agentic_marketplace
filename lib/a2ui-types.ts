@@ -204,6 +204,78 @@ export interface CodeReviewDescriptor {
   agentId: string;
 }
 
+// ─── Controlled Component Descriptor ─────────────────────────────────────────
+// Agents emit typed param schemas; users fine-tune values at runtime
+
+export interface ControlledParamSchema {
+  name: string;
+  type: "string" | "number" | "boolean" | "color" | "select" | "multiselect";
+  label: string;
+  description?: string;
+  default?: unknown;
+  options?: string[];
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+export interface ControlledComponentDescriptor {
+  type: "controlled";
+  componentId: string;
+  title: string;
+  description?: string;
+  params: ControlledParamSchema[];
+  initialValues: Record<string, unknown>;
+  agentId: string;
+}
+
+// ─── Declarative Gen UI Descriptor ───────────────────────────────────────────
+// Agent specifies component by catalog ID; frontend looks up definition
+
+export interface DeclarativeComponentItem {
+  catalogId: string;
+  props: Record<string, unknown>;
+  gridSpan?: number;
+}
+
+export interface DeclarativeUIDescriptor {
+  type: "declarative";
+  title: string;
+  description?: string;
+  layout: "grid" | "stack" | "freeform";
+  columns?: number;
+  items: DeclarativeComponentItem[];
+  agentId: string;
+}
+
+// ─── Canvas Descriptor ────────────────────────────────────────────────────────
+// Agent drops a component onto the open-ended canvas
+
+export interface CanvasDropDescriptor {
+  type: "canvas-item";
+  itemType: string;
+  props: Record<string, unknown>;
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+  agentId: string;
+}
+
+// ─── Iframe App Descriptor ────────────────────────────────────────────────────
+// MCP Apps protocol — sandboxed iframe with postMessage bridge
+
+export interface IframeAppDescriptor {
+  type: "iframe";
+  title: string;
+  src: string;
+  width?: number;
+  height?: number;
+  sandboxPermissions?: string[];
+  initialData?: Record<string, unknown>;
+  agentId: string;
+}
+
 // ─── Union Type ───────────────────────────────────────────────────────────────
 
 export type A2UIDescriptor =
@@ -212,7 +284,11 @@ export type A2UIDescriptor =
   | ApprovalFlowDescriptor
   | DynamicFormDescriptor
   | InsightPanelDescriptor
-  | CodeReviewDescriptor;
+  | CodeReviewDescriptor
+  | ControlledComponentDescriptor
+  | DeclarativeUIDescriptor
+  | CanvasDropDescriptor
+  | IframeAppDescriptor;
 
 // ─── AG-UI Event Types ────────────────────────────────────────────────────────
 // AG-UI transport events that flow between agent and frontend

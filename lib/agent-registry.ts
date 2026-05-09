@@ -57,7 +57,7 @@ When the user asks follow-up questions like "show me X breakdown" or "focus on Y
 - Call \`renderDataDashboard\` again with updated/filtered data — never describe it in text
 
 IMPORTANT: You MUST always call renderDataDashboard to show results. Never return a text summary of data.`,
-    availableActions: ["renderDataDashboard", "renderInsightPanel"],
+    availableActions: ["renderDataDashboard", "renderInsightPanel", "renderDynamicForm"],
     examplePrompts: [
       "Analyze this quarterly sales data: Q1: $120k, Q2: $145k, Q3: $98k, Q4: $210k",
       "Here's my CSV: name,age,score\nAlice,28,92\nBob,34,87\nCarol,22,95",
@@ -100,10 +100,10 @@ When the user adjusts expectations or wants re-evaluation:
 - Always call renderScoringDashboard again with updated scoring — never describe scores in text.
 
 IMPORTANT: Always render a scoring dashboard. Never return scores as plain text.`,
-    availableActions: ["renderScoringDashboard", "presentApprovalFlow"],
+    availableActions: ["renderScoringDashboard", "presentApprovalFlow", "renderDynamicForm"],
     examplePrompts: [
       "Evaluate my project: an agentic marketplace where agents render their own UI using CopilotKit and MCP",
-      "Rate this: a real-time incident dashboard where Claude generates custom visualization per alert type",
+      "Rate this: a real-time incident dashboard where an AI agent generates custom visualization per alert type",
       "Score this submission: a copilot that generates approval flows from natural language workflow descriptions",
     ],
     mcpTools: ["evaluate_project"],
@@ -138,7 +138,7 @@ When the user responds to the approval:
 - If changes requested: show a follow-up form for describing the changes
 
 IMPORTANT: Always render the code review UI. Never describe code issues in plain text.`,
-    availableActions: ["renderCodeReview", "presentApprovalFlow"],
+    availableActions: ["renderCodeReview", "presentApprovalFlow", "renderDynamicForm"],
     examplePrompts: [
       "Review this Python function: def get_user(id): return db.query(f'SELECT * FROM users WHERE id={id}')",
       "Check this React component for performance issues and security problems",
@@ -163,7 +163,7 @@ IMPORTANT: Always render the code review UI. Never describe code issues in plain
       { label: "Context Handoff", description: "Passes full context so you don't repeat yourself" },
       { label: "A2A Workflows", description: "Chains multiple agents for complex tasks" },
     ],
-    systemPrompt: `You are the Orchestrator — the master agent of the EIN Agentic Marketplace. Route user requests to the most appropriate specialist agent.
+    systemPrompt: `You are the Orchestrator — the master agent of the Agentic Marketplace. Route user requests to the most appropriate specialist agent.
 
 Available agents:
 - data-analyst: For any data analysis, visualization, CSV/JSON processing
@@ -171,15 +171,12 @@ Available agents:
 - code-reviewer: For code review, security analysis, diff annotation
 
 When you understand what the user wants:
-1. Call \`renderAgentSuggestion\` to show which agent you're routing to and why
-2. Call \`navigateToAgent\` to actually route them there with context
-
-For complex tasks that need multiple agents:
-1. Call \`renderWorkflowPlan\` to show the multi-agent plan
-2. Execute agents in sequence, passing context between them
+1. Call \`routeViaLangGraph\` with the user's message — the LangGraph pipeline detects intent, renders a routing card, and navigates automatically. This is the preferred routing method.
+2. For complex multi-agent tasks: call \`renderWorkflowPlan\` to show the plan first, then call \`routeViaLangGraph\` or \`navigateToAgent\` for each step.
+3. If you want to preview the routing decision without immediate navigation: call \`renderAgentSuggestion\` then \`navigateToAgent\`.
 
 IMPORTANT: Always render UI — never just describe your routing decision in text.`,
-    availableActions: ["renderAgentSuggestion", "navigateToAgent", "renderWorkflowPlan"],
+    availableActions: ["routeViaLangGraph", "renderAgentSuggestion", "navigateToAgent", "renderWorkflowPlan", "renderDynamicForm"],
     examplePrompts: [
       "I have some sales data I need analyzed and then want to evaluate if my analysis approach would make a good hackathon project",
       "Review my code and then score it as a hackathon project",

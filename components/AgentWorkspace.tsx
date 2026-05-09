@@ -7,13 +7,26 @@ import {
   useCopilotReadable,
 } from "@copilotkit/react-core";
 import { CopilotChat } from "@copilotkit/react-ui";
-import { PanelLeft, PanelRight, Sparkles, ChevronRight, Code2 } from "lucide-react";
+import {
+  PanelLeft,
+  PanelRight,
+  Sparkles,
+  ChevronRight,
+  Code2,
+  Copy,
+  Check,
+  Lightbulb,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { AgentDefinition } from "@/lib/agent-registry";
 import type { A2UIDescriptor } from "@/lib/a2ui-types";
 import GenerativeUIRenderer from "./GenerativeUIRenderer";
 import LoadingSkeleton from "./ui/LoadingSkeleton";
+import ApprovalFlow from "./ui/ApprovalFlow";
+import DynamicForm from "./ui/DynamicForm";
 import Navbar from "./Navbar";
+import Tooltip from "./ui/Tooltip";
+import type { DynamicFormDescriptor } from "@/lib/a2ui-types";
 
 interface Props {
   agent: AgentDefinition;
@@ -129,7 +142,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
     },
     render: ({ status }) => {
       if (status === "inProgress" || status === "executing") {
-        setIsStreaming(true);
+        queueMicrotask(() => setIsStreaming(true));
         return <LoadingSkeleton type="dashboard" />;
       }
       return <UIRenderedNotice descriptorType="dashboard" />;
@@ -170,7 +183,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
     },
     render: ({ status }) => {
       if (status === "inProgress" || status === "executing") {
-        setIsStreaming(true);
+        queueMicrotask(() => setIsStreaming(true));
         return <LoadingSkeleton type="scoring" />;
       }
       return <UIRenderedNotice descriptorType="scoring" />;
@@ -209,11 +222,9 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
         setActiveDescriptor(descriptor);
       }
 
-      // Import lazily to avoid issues
-      const ApprovalFlowImport = require("./ui/ApprovalFlow").default;
       return (
-        <ApprovalFlowImport
-          descriptor={descriptor}
+        <ApprovalFlow
+          descriptor={descriptor as import("@/lib/a2ui-types").ApprovalFlowDescriptor}
           onRespond={(value: string, reason?: string) => {
             logEvent("user:action", "approval-response");
             respond(reason ? `${value} — Reason: ${reason}` : value);
@@ -261,7 +272,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
     },
     render: ({ status }) => {
       if (status === "inProgress" || status === "executing") {
-        setIsStreaming(true);
+        queueMicrotask(() => setIsStreaming(true));
         return <LoadingSkeleton type="code-review" />;
       }
       return <UIRenderedNotice descriptorType="code-review" />;
@@ -296,7 +307,7 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
     },
     render: ({ status }) => {
       if (status === "inProgress" || status === "executing") {
-        setIsStreaming(true);
+        queueMicrotask(() => setIsStreaming(true));
         return <LoadingSkeleton type="generic" />;
       }
       return <UIRenderedNotice descriptorType="insights" />;
@@ -317,6 +328,186 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
         : `/agent/${agentId}`;
       router.push(url);
       return `Navigating to ${agentId}`;
+    },
+  });
+
+  // ─── Action: Render Agent Suggestion ─────────────────────────────────────
+  useCopilotAction({
+    name: "renderAgentSuggestion",
+    description: "Render a UI card showing which agent you are routing the user to and why.",
+    parameters: [
+      { name: "targetAgent", type: "string", description: "Agent ID to route to", required: true },
+      { name: "reason", type: "string", description: "Why this agent is the best fit", required: true },
+      { name: "capabilities", type: "string[]", description: "Key capabilities of the target agent" },
+    ],
+    handler: async ({ targetAgent, reason, capabilities }) => {
+      setIsStreaming(false);
+      const descriptor: A2UIDescriptor = {
+        type: "insights",
+        title: `Routing to ${targetAgent}`,
+        items: [
+          { id: "routing", type: "recommendation", title: `→ ${targetAgent}`, body: reason, priority: "high" },
+          ...((capabilities ?? []) as string[]).map((cap, i) => ({
+            id: `cap-${i}`,
+            type: "info" as const,
+            title: "Capability",
+            body: cap,
+            priority: "low" as const,
+          })),
+        ],
+        agentId: agent.id,
+      };
+      setActiveDescriptor(descriptor);
+      logEvent("component:render", "agent-suggestion");
+      setTimeout(() => uiPanelRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 100);
+      return `Routing suggestion rendered for ${targetAgent}`;
+    },
+    render: ({ status }) => {
+      if (status === "inProgress" || status === "executing") {
+        queueMicrotask(() => setIsStreaming(true));
+        return <LoadingSkeleton type="generic" />;
+      }
+      return <UIRenderedNotice descriptorType="agent-suggestion" />;
+    },
+  });
+
+  // ─── Action: Render Workflow Plan ─────────────────────────────────────────
+  useCopilotAction({
+    name: "renderWorkflowPlan",
+    description: "Render a multi-agent workflow plan showing the sequence of agents to execute.",
+    parameters: [
+      { name: "title", type: "string", required: true },
+      {
+        name: "steps",
+        type: "object[]",
+        description: "Each step: { agentId, task, output? }",
+        required: true,
+      },
+    ],
+    handler: async ({ title, steps }) => {
+      setIsStreaming(false);
+      const descriptor: A2UIDescriptor = {
+        type: "insights",
+        title,
+        items: (steps as Array<{ agentId: string; task: string; output?: string }>).map(
+          (step, i) => ({
+            id: `step-${i}`,
+            type: "recommendation" as const,
+            title: `Step ${i + 1}: ${step.agentId}`,
+            body: `${step.task}${step.output ? ` → ${step.output}` : ""}`,
+            priority: "medium" as const,
+          })
+        ),
+        agentId: agent.id,
+      };
+      setActiveDescriptor(descriptor);
+      logEvent("component:render", "workflow-plan");
+      setTimeout(() => uiPanelRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 100);
+      return "Workflow plan rendered";
+    },
+    render: ({ status }) => {
+      if (status === "inProgress" || status === "executing") {
+        queueMicrotask(() => setIsStreaming(true));
+        return <LoadingSkeleton type="generic" />;
+      }
+      return <UIRenderedNotice descriptorType="workflow-plan" />;
+    },
+  });
+
+  // ─── Action: Route via LangGraph ──────────────────────────────────────────
+  // Calls the LangGraph orchestrator pipeline: detect intent → route → generate UI
+  useCopilotAction({
+    name: "routeViaLangGraph",
+    description:
+      "Use the LangGraph orchestrator pipeline to detect intent and route to the best agent. Prefer this over manual routing.",
+    parameters: [
+      { name: "message", type: "string", description: "The user's request to route", required: true },
+    ],
+    handler: async ({ message }) => {
+      setIsStreaming(true);
+      try {
+        const res = await fetch("/api/agent/langgraph", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message }),
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const result = await res.json() as {
+          targetAgent: string;
+          routingReason: string;
+          uiDescriptor: A2UIDescriptor | null;
+        };
+        setIsStreaming(false);
+        if (result.uiDescriptor) {
+          setActiveDescriptor(result.uiDescriptor as A2UIDescriptor);
+          logEvent("component:render", "langgraph-routing");
+          setTimeout(() => uiPanelRef.current?.scrollTo({ top: 0, behavior: "smooth" }), 100);
+        }
+        if (result.targetAgent) {
+          setTimeout(
+            () => router.push(`/agent/${result.targetAgent}?context=${encodeURIComponent(message)}`),
+            1800
+          );
+        }
+        return `LangGraph routed to ${result.targetAgent}: ${result.routingReason}`;
+      } catch (err) {
+        setIsStreaming(false);
+        return `LangGraph routing failed: ${err instanceof Error ? err.message : "unknown error"}`;
+      }
+    },
+    render: ({ status }) => {
+      if (status === "inProgress" || status === "executing") {
+        queueMicrotask(() => setIsStreaming(true));
+        return <LoadingSkeleton type="generic" />;
+      }
+      return <UIRenderedNotice descriptorType="langgraph-routing" />;
+    },
+  });
+
+  // ─── Action: Render Dynamic Form (renderAndWaitForResponse) ───────────────
+  useCopilotAction({
+    name: "renderDynamicForm",
+    description:
+      "Render an interactive form to collect structured input from the user. The submitted values are returned to you as JSON.",
+    parameters: [
+      { name: "title", type: "string", required: true },
+      { name: "description", type: "string" },
+      {
+        name: "fields",
+        type: "object[]",
+        description:
+          "Each: { id, type (text|textarea|number|select|multiselect|date|file|toggle|slider), label, placeholder?, required?, options?: [{label, value}], min?, max?, step?, defaultValue?, helperText?, validation?: {pattern, message} }",
+        required: true,
+      },
+      { name: "submitLabel", type: "string", description: "Submit button label (default: Submit)" },
+      { name: "cancelLabel", type: "string" },
+    ],
+    renderAndWaitForResponse: ({ args, respond = () => {}, status }) => {
+      logEvent("component:render", "form");
+      const descriptor = {
+        type: "form" as const,
+        agentId: agent.id,
+        submitLabel: "Submit",
+        ...(args as object),
+      } as DynamicFormDescriptor;
+
+      if (status !== "complete") {
+        setActiveDescriptor(descriptor);
+      }
+
+      return (
+        <DynamicForm
+          descriptor={descriptor}
+          onSubmit={(values) => {
+            logEvent("user:action", "form-submit");
+            respond(JSON.stringify(values, null, 2));
+          }}
+          onCancel={() => {
+            logEvent("user:action", "form-cancel");
+            respond("cancelled");
+          }}
+        />
+      );
     },
   });
 
@@ -344,38 +535,45 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
         </div>
 
         <div className="flex items-center gap-1">
-          <button
-            onClick={() => setShowInspector((v) => !v)}
-            className={cn(
-              "p-1.5 rounded-lg text-xs transition-colors",
-              showInspector
-                ? "bg-violet-500/20 text-violet-400"
-                : "text-slate-500 hover:text-slate-300"
-            )}
-            title="A2UI Protocol Inspector"
-          >
-            <Code2 className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setLayout(layout === "ui-full" ? "split" : "ui-full")}
-            className={cn(
-              "p-1.5 rounded-lg transition-colors",
-              layout === "ui-full" ? "bg-slate-700 text-white" : "text-slate-500 hover:text-slate-300"
-            )}
-            title="Expand UI panel"
-          >
-            <PanelLeft className="w-4 h-4" />
-          </button>
-          <button
-            onClick={() => setLayout(layout === "chat-full" ? "split" : "chat-full")}
-            className={cn(
-              "p-1.5 rounded-lg transition-colors",
-              layout === "chat-full" ? "bg-slate-700 text-white" : "text-slate-500 hover:text-slate-300"
-            )}
-            title="Expand chat panel"
-          >
-            <PanelRight className="w-4 h-4" />
-          </button>
+          <Tooltip content="Toggle A2UI / AG-UI event inspector" side="bottom">
+            <button
+              onClick={() => setShowInspector((v) => !v)}
+              className={cn(
+                "p-1.5 rounded-lg text-xs transition-colors",
+                showInspector
+                  ? "bg-violet-500/20 text-violet-400"
+                  : "text-slate-500 hover:text-slate-300"
+              )}
+            >
+              <Code2 className="w-4 h-4" />
+            </button>
+          </Tooltip>
+          <Tooltip content="Expand UI panel" side="bottom">
+            <button
+              onClick={() => setLayout(layout === "ui-full" ? "split" : "ui-full")}
+              className={cn(
+                "p-1.5 rounded-lg transition-colors",
+                layout === "ui-full"
+                  ? "bg-slate-700 text-white"
+                  : "text-slate-500 hover:text-slate-300"
+              )}
+            >
+              <PanelLeft className="w-4 h-4" />
+            </button>
+          </Tooltip>
+          <Tooltip content="Expand chat panel" side="bottom">
+            <button
+              onClick={() => setLayout(layout === "chat-full" ? "split" : "chat-full")}
+              className={cn(
+                "p-1.5 rounded-lg transition-colors",
+                layout === "chat-full"
+                  ? "bg-slate-700 text-white"
+                  : "text-slate-500 hover:text-slate-300"
+              )}
+            >
+              <PanelRight className="w-4 h-4" />
+            </button>
+          </Tooltip>
         </div>
       </div>
 
@@ -419,7 +617,11 @@ export default function AgentWorkspace({ agent, initialContext }: Props) {
               {activeDescriptor ? (
                 <GenerativeUIRenderer descriptor={activeDescriptor} />
               ) : (
-                <EmptyUIState agent={agent} isStreaming={isStreaming} />
+                <EmptyUIState
+                  agent={agent}
+                  isStreaming={isStreaming}
+                  initialContext={initialContext}
+                />
               )}
             </div>
           </div>
@@ -462,38 +664,118 @@ CRITICAL RULES:
 
 // ─── Empty State ──────────────────────────────────────────────────────────────
 
-function EmptyUIState({ agent, isStreaming }: { agent: AgentDefinition; isStreaming: boolean }) {
+function EmptyUIState({
+  agent,
+  isStreaming,
+  initialContext,
+}: {
+  agent: AgentDefinition;
+  isStreaming: boolean;
+  initialContext?: string;
+}) {
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const copy = async (text: string, key: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(key);
+      setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* ignore */
+    }
+  };
+
   if (isStreaming) {
     return (
       <div className="flex flex-col items-center justify-center h-64 text-center">
         <div className="w-10 h-10 rounded-full border-2 border-violet-500 border-t-transparent animate-spin mb-4" />
         <p className="text-sm text-violet-400 font-medium">Agent generating UI…</p>
-        <p className="text-xs text-slate-500 mt-1">Components will appear here as the agent reasons</p>
+        <p className="text-xs text-slate-500 mt-1">
+          Components will appear here as the agent reasons
+        </p>
       </div>
     );
   }
 
+  const prompts = initialContext
+    ? [initialContext, ...agent.examplePrompts.filter((p) => p !== initialContext)]
+    : agent.examplePrompts;
+
   return (
-    <div className="flex flex-col items-center justify-center h-full min-h-64 text-center px-8 py-12">
-      <div className="w-16 h-16 rounded-2xl bg-slate-800/50 border border-slate-700 flex items-center justify-center mb-5">
-        <Sparkles className="w-8 h-8 text-slate-600" />
+    <div className="flex flex-col items-center justify-center h-full min-h-64 text-center px-6 py-10">
+      <div className="relative mb-5">
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-500/20 to-cyan-500/20 blur-xl" />
+        <div className="relative w-16 h-16 rounded-2xl bg-slate-800/60 border border-slate-700 flex items-center justify-center">
+          <Sparkles className="w-8 h-8 text-violet-400" />
+        </div>
       </div>
-      <h3 className="text-base font-semibold text-white mb-2">UI generated here</h3>
-      <p className="text-sm text-slate-400 max-w-sm mb-6 leading-relaxed">
-        When you chat with the agent, it renders interactive components in this panel — not text.
-        Charts, scoring dashboards, approval flows, generated at runtime from A2UI descriptors.
+
+      <h3 className="text-base font-semibold text-white mb-2">
+        UI will be generated here
+      </h3>
+      <p className="text-sm text-slate-400 max-w-md mb-2 leading-relaxed">
+        Chat with <span className="text-white">{agent.name}</span> on the right
+        and watch interactive components stream into this panel — charts,
+        scoring dashboards, approval flows — never plain text.
       </p>
-      <div className="w-full max-w-sm space-y-2">
-        <p className="text-xs text-slate-500 uppercase tracking-wide mb-3">Try these prompts</p>
-        {agent.examplePrompts.slice(0, 2).map((prompt, i) => (
-          <div
-            key={i}
-            className="flex items-start gap-2 p-3 rounded-xl bg-slate-800/30 border border-slate-700/50 text-left"
-          >
-            <ChevronRight className="w-3 h-3 text-slate-600 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-slate-400 leading-relaxed">{prompt}</p>
+
+      {initialContext && (
+        <div className="w-full max-w-md mb-5 p-3 rounded-xl bg-violet-500/10 border border-violet-500/30 text-left a2ui-enter">
+          <div className="flex items-center gap-2 mb-1.5">
+            <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+            <span className="text-[11px] font-medium text-violet-300 uppercase tracking-wider">
+              Pre-filled context
+            </span>
           </div>
-        ))}
+          <p className="text-xs text-slate-300 leading-relaxed mb-2">
+            {initialContext}
+          </p>
+          <button
+            onClick={() => copy(initialContext, "ctx")}
+            className="flex items-center gap-1 text-[11px] text-violet-300 hover:text-violet-200 transition-colors"
+          >
+            {copied === "ctx" ? (
+              <>
+                <Check className="w-3 h-3" /> Copied — paste into the chat to start
+              </>
+            ) : (
+              <>
+                <Copy className="w-3 h-3" /> Copy & paste into chat
+              </>
+            )}
+          </button>
+        </div>
+      )}
+
+      <div className="w-full max-w-md mt-2 space-y-2">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-[11px] text-slate-500 uppercase tracking-wider">
+            Starter templates
+          </p>
+          <span className="text-[10px] font-mono text-slate-600">
+            click to copy
+          </span>
+        </div>
+        {prompts.slice(0, 3).map((prompt, i) => {
+          const key = `p-${i}`;
+          return (
+            <button
+              key={key}
+              onClick={() => copy(prompt, key)}
+              className="group w-full flex items-start gap-2 p-3 rounded-xl bg-slate-800/30 hover:bg-slate-800/60 border border-slate-700/50 hover:border-violet-500/40 text-left transition-all"
+            >
+              {copied === key ? (
+                <Check className="w-3 h-3 text-emerald-400 mt-0.5 flex-shrink-0" />
+              ) : (
+                <ChevronRight className="w-3 h-3 text-slate-600 group-hover:text-violet-400 mt-0.5 flex-shrink-0 transition-colors" />
+              )}
+              <p className="text-xs text-slate-400 group-hover:text-slate-200 leading-relaxed flex-1 transition-colors">
+                {prompt}
+              </p>
+              <Copy className="w-3 h-3 text-slate-700 group-hover:text-slate-400 mt-0.5 flex-shrink-0 transition-colors" />
+            </button>
+          );
+        })}
       </div>
     </div>
   );

@@ -1,0 +1,21 @@
+# Development image for Next.js app
+# node_modules are installed at build time; source is mounted via compose volume.
+FROM node:22-alpine
+WORKDIR /app
+
+RUN apk add --no-cache libc6-compat
+
+# Install deps first (separate layer — only re-runs when package*.json changes)
+COPY package*.json ./
+RUN npm ci --legacy-peer-deps
+
+# Copy source — will be shadowed by volume mount in dev, but useful for
+# building the image without compose
+COPY . .
+
+ENV NODE_ENV=development
+ENV NEXT_TELEMETRY_DISABLED=1
+
+EXPOSE 3000
+
+CMD ["npm", "run", "dev"]

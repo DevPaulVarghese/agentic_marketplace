@@ -1,0 +1,103 @@
+name: agentic-marketplace
+
+services:
+
+  # ── Next.js application ────────────────────────────────────────────────────
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: agentic-marketplace-app
+    ports:
+      - "3000:3000"
+    env_file:
+      - path: .env.local
+        required: false
+    volumes:
+      # Live source reload — host changes reflect immediately inside container
+      - .:/app
+      # Named volume keeps the container's node_modules separate from host
+      - app_nm:/app/node_modules
+      # Named volume for .next build cache (avoids full rebuilds)
+      - app_next:/app/.next
+    environment:
+      # These override any values from env_file for service-to-service routing
+      MCP_SERVER_URL: http://mcp-marketplace:3001
+      SHADCN_MCP_URL: http://mcp-shadcn:3002
+      NODE_ENV: development
+      NEXT_TELEMETRY_DISABLED: "1"
+    depends_on:
+      mcp-marketplace:
+        condition: service_healthy
+      mcp-shadcn:
+        condition: service_healthy
+    networks:
+      - agentic-marketplace-network
+    restart: unless-stopped
+
+  # ── MCP marketplace server ─────────────────────────────────────────────────
+  mcp-marketplace:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    container_name: agentic-marketplace-mcp
+    ports:
+      - "3001:3001"
+    volumes:
+      - .:/app
+      - mcp_marketplace_nm:/app/node_modules
+    environment:
+      MCP_PORT: "3001"
+      NODE_ENV: development
+    command: ["npx", "tsx", "watch", "mcp/marketplace-server.ts"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3001/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - agentic-marketplace-network
+    restart: unless-stopped
+
+  # ── MCP shadcn/ui server ───────────────────────────────────────────────────
+  mcp-shadcn:
+    build:
+      context: .
+      dockerfile: Dockerfile.mcp
+    container_name: agentic-marketplace-shadcn
+    ports:
+      - "3002:3002"
+    volumes:
+      - .:/app
+      - mcp_shadcn_nm:/app/node_modules
+    environment:
+      SHADCN_MCP_PORT: "3002"
+      NODE_ENV: development
+    command: ["npx", "tsx", "watch", "mcp/shadcn-server.ts"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3002/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - agentic-marketplace-network
+    restart: unless-stopped
+
+# ── Volumes ────────────────────────────────────────────────────────────────────
+volumes:
+  app_nm:
+    name: agentic_marketplace_app_node_modules
+  app_next:
+    name: agentic_marketplace_app_next_cache
+  mcp_marketplace_nm:
+    name: agentic_marketplace_mcp_node_modules
+  mcp_shadcn_nm:
+    name: agentic_marketplace_shadcn_node_modules
+
+# ── Network ────────────────────────────────────────────────────────────────────
+networks:
+  agentic-marketplace-network:
+    name: agentic-marketplace-network
+    driver: bridge

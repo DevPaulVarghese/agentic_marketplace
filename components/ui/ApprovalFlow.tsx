@@ -97,7 +97,7 @@ export default function ApprovalFlow({ descriptor, onRespond }: Props) {
 
       {/* Action Buttons */}
       <div className="flex flex-wrap gap-3">
-        {descriptor.actions.map((action) => {
+        {(Array.isArray(descriptor.actions) ? descriptor.actions : []).map((action) => {
           const Icon = VARIANT_ICONS[action.variant];
           return (
             <div key={action.id} className="flex-1 min-w-[140px]">

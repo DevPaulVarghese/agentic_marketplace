@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MCP App</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      background: #020410;
+      color: #f8fafc;
+      padding: 16px;
+      min-height: 100vh;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .badge {
+      font-size: 10px;
+      font-family: monospace;
+      color: #8b5cf6;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.2);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    h1 { font-size: 14px; font-weight: 600; color: #e2e8f0; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+    .metric {
+      background: rgba(15, 22, 41, 0.8);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .metric-label { font-size: 10px; color: #64748b; margin-bottom: 4px; }
+    .metric-value { font-size: 20px; font-weight: 700; font-family: monospace; color: #f8fafc; }
+    .metric-change { font-size: 10px; margin-top: 2px; }
+    .up { color: #10b981; }
+    .down { color: #ef4444; }
+    .chart-container {
+      background: rgba(15, 22, 41, 0.8);
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .chart-title { font-size: 11px; font-weight: 500; color: #94a3b8; margin-bottom: 10px; }
+    .bars { display: flex; align-items: flex-end; gap: 6px; height: 80px; }
+    .bar-group { display: flex; flex-direction: column; align-items: center; flex: 1; gap: 4px; }
+    .bar {
+      width: 100%;
+      background: linear-gradient(to top, #8b5cf6, #06b6d4);
+      border-radius: 3px 3px 0 0;
+      transition: height 0.4s ease;
+    }
+    .bar-label { font-size: 9px; color: #475569; font-family: monospace; }
+    .actions { display: flex; gap: 8px; }
+    .btn {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all 0.15s;
+    }
+    .btn-primary {
+      background: rgba(139, 92, 246, 0.15);
+      border-color: rgba(139, 92, 246, 0.4);
+      color: #a78bfa;
+    }
+    .btn-primary:hover { background: rgba(139, 92, 246, 0.25); }
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: #1e293b;
+      color: #64748b;
+    }
+    .btn-secondary:hover { border-color: #334155; color: #94a3b8; }
+    .status { font-size: 10px; font-family: monospace; color: #475569; margin-top: 12px; text-align: center; }
+    .status span { color: #8b5cf6; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <span class="badge">MCP App</span>
+    <h1 id="appTitle">Interactive Dashboard</h1>
+  </div>
+
+  <div class="grid" id="metricsGrid">
+    <div class="metric">
+      <div class="metric-label">REVENUE</div>
+      <div class="metric-value" id="m1">$124k</div>
+      <div class="metric-change up">↑ +12.3%</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">USERS</div>
+      <div class="metric-value" id="m2">8,421</div>
+      <div class="metric-change up">↑ +5.1%</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">CVR</div>
+      <div class="metric-value" id="m3">3.24%</div>
+      <div class="metric-change down">↓ -0.8%</div>
+    </div>
+  </div>
+
+  <div class="chart-container">
+    <div class="chart-title">MONTHLY PERFORMANCE</div>
+    <div class="bars" id="chartBars">
+      <div class="bar-group"><div class="bar" style="height:60%"></div><span class="bar-label">JAN</span></div>
+      <div class="bar-group"><div class="bar" style="height:72%"></div><span class="bar-label">FEB</span></div>
+      <div class="bar-group"><div class="bar" style="height:49%"></div><span class="bar-label">MAR</span></div>
+      <div class="bar-group"><div class="bar" style="height:100%"></div><span class="bar-label">APR</span></div>
+      <div class="bar-group"><div class="bar" style="height:88%"></div><span class="bar-label">MAY</span></div>
+      <div class="bar-group"><div class="bar" style="height:75%"></div><span class="bar-label">JUN</span></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn btn-primary" onclick="sendAction('export')">Export Data</button>
+    <button class="btn btn-secondary" onclick="sendAction('refresh')">Refresh</button>
+  </div>
+
+  <div class="status">MCP Apps bridge active · <span id="msgCount">0</span> messages</div>
+
+  <script>
+    let msgCount = 0;
+
+    // Receive data from parent (MCP Apps init)
+    window.addEventListener('message', function(event) {
+      const { type, data } = event.data || {};
+      if (type === 'mcp:init' && data) {
+        msgCount++;
+        document.getElementById('msgCount').textContent = msgCount;
+
+        if (data.title) document.getElementById('appTitle').textContent = data.title;
+        if (data.metrics) {
+          const keys = Object.keys(data.metrics);
+          keys.forEach(function(k, i) {
+            const el = document.getElementById('m' + (i + 1));
+            if (el) el.textContent = data.metrics[k];
+          });
+        }
+      }
+    });
+
+    // Send actions back to parent
+    function sendAction(action) {
+      window.parent.postMessage({ type: 'mcp:action', payload: { action, timestamp: Date.now() } }, '*');
+      msgCount++;
+      document.getElementById('msgCount').textContent = msgCount;
+    }
+  </script>
+</body>
+</html>

@@ -107,11 +107,12 @@ export default function ScoringDashboard({
 }: {
   descriptor: ScoringDashboardDescriptor;
 }) {
+  const criteria = Array.isArray(descriptor.criteria) ? descriptor.criteria : [];
   const [scores, setScores] = useState<Record<string, number>>(
-    Object.fromEntries(descriptor.criteria.map((c) => [c.id, c.score]))
+    Object.fromEntries(criteria.map((c) => [c.id, c.score]))
   );
 
-  const updatedCriteria = descriptor.criteria.map((c) => ({
+  const updatedCriteria = criteria.map((c) => ({
     ...c,
     score: scores[c.id] ?? c.score,
   }));

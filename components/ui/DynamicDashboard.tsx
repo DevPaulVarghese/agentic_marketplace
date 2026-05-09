@@ -72,12 +72,23 @@ function MetricCard({ metric }: { metric: MetricDescriptor }) {
 
 function ChartPanel({ chart }: { chart: ChartDescriptor }) {
   const colors = chart.colors || CHART_COLORS;
+  const data = Array.isArray(chart.data) ? chart.data : [];
+  const yKeys = Array.isArray(chart.yKeys) ? chart.yKeys : [];
+
+  if (data.length === 0 || yKeys.length === 0) {
+    return (
+      <div className="p-4 rounded-xl bg-slate-800/30 border border-slate-700/50 a2ui-enter">
+        <p className="text-sm font-medium text-white mb-1">{chart.title}</p>
+        <p className="text-xs text-slate-500 italic">No chart data provided.</p>
+      </div>
+    );
+  }
 
   const ChartBody = () => {
     switch (chart.type) {
       case "bar":
         return (
-          <BarChart data={chart.data}>
+          <BarChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e2035" />
             <XAxis dataKey={chart.xKey} tick={{ fill: "#94a3b8", fontSize: 11 }} />
             <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
@@ -85,7 +96,7 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
               contentStyle={{ background: "#0f1117", border: "1px solid #2d3748", borderRadius: 8, fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 11, color: "#94a3b8" }} />
-            {chart.yKeys.map((key, i) => (
+            {yKeys.map((key, i) => (
               <Bar key={key} dataKey={key} fill={colors[i % colors.length]} radius={[3, 3, 0, 0]} />
             ))}
           </BarChart>
@@ -93,7 +104,7 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
 
       case "line":
         return (
-          <LineChart data={chart.data}>
+          <LineChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e2035" />
             <XAxis dataKey={chart.xKey} tick={{ fill: "#94a3b8", fontSize: 11 }} />
             <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
@@ -101,7 +112,7 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
               contentStyle={{ background: "#0f1117", border: "1px solid #2d3748", borderRadius: 8, fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 11, color: "#94a3b8" }} />
-            {chart.yKeys.map((key, i) => (
+            {yKeys.map((key, i) => (
               <Line
                 key={key}
                 type="monotone"
@@ -117,7 +128,7 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
 
       case "area":
         return (
-          <AreaChart data={chart.data}>
+          <AreaChart data={data}>
             <CartesianGrid strokeDasharray="3 3" stroke="#1e2035" />
             <XAxis dataKey={chart.xKey} tick={{ fill: "#94a3b8", fontSize: 11 }} />
             <YAxis tick={{ fill: "#94a3b8", fontSize: 11 }} />
@@ -125,7 +136,7 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
               contentStyle={{ background: "#0f1117", border: "1px solid #2d3748", borderRadius: 8, fontSize: 12 }}
             />
             <Legend wrapperStyle={{ fontSize: 11, color: "#94a3b8" }} />
-            {chart.yKeys.map((key, i) => (
+            {yKeys.map((key, i) => (
               <Area
                 key={key}
                 type="monotone"
@@ -142,8 +153,8 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
         return (
           <PieChart>
             <Pie
-              data={chart.data}
-              dataKey={chart.yKeys[0]}
+              data={data}
+              dataKey={yKeys[0]}
               nameKey={chart.xKey}
               cx="50%"
               cy="50%"
@@ -151,7 +162,7 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
               label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
               labelLine={{ stroke: "#475569" }}
             >
-              {chart.data.map((_, index) => (
+              {data.map((_, index) => (
                 <Cell key={index} fill={colors[index % colors.length]} />
               ))}
             </Pie>
@@ -182,15 +193,21 @@ function ChartPanel({ chart }: { chart: ChartDescriptor }) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 export default function DynamicDashboard({ descriptor }: { descriptor: DashboardDescriptor }) {
-  const { title, summary, charts, metrics, table, insights } = descriptor;
+  const { title, summary, table } = descriptor;
+  // Agents are LLMs — assume nothing about array fields. Default everything.
+  const charts = Array.isArray(descriptor.charts) ? descriptor.charts : [];
+  const metrics = Array.isArray(descriptor.metrics) ? descriptor.metrics : [];
+  const insights = Array.isArray(descriptor.insights) ? descriptor.insights : [];
 
   return (
     <div className="space-y-5 a2ui-enter">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
-          <h2 className="text-xl font-bold text-white">{title}</h2>
-          <p className="text-sm text-slate-400 mt-1 max-w-2xl">{summary}</p>
+          <h2 className="text-xl font-bold text-white">{title ?? "Dashboard"}</h2>
+          {summary && (
+            <p className="text-sm text-slate-400 mt-1 max-w-2xl">{summary}</p>
+          )}
         </div>
         <button
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-xs hover:border-violet-500/50 hover:text-violet-300 transition-colors"
@@ -211,7 +228,7 @@ export default function DynamicDashboard({ descriptor }: { descriptor: Dashboard
 
       {/* Metric Cards */}
       {metrics && metrics.length > 0 && (
-        <div className={cn("grid gap-3", `grid-cols-${Math.min(metrics.length, 4)}`)}>
+        <div className={cn("grid gap-3", ({ 1: "grid-cols-1", 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" } as Record<number, string>)[Math.min(metrics.length, 4)])}>
           {metrics.map((m) => (
             <MetricCard key={m.id} metric={m} />
           ))}
@@ -254,7 +271,7 @@ export default function DynamicDashboard({ descriptor }: { descriptor: Dashboard
       )}
 
       {/* Data Table */}
-      {table && (
+      {table && Array.isArray(table.columns) && Array.isArray(table.rows) && table.columns.length > 0 && (
         <div className="overflow-x-auto rounded-xl border border-slate-700/50">
           <table className="w-full text-xs">
             <thead>
