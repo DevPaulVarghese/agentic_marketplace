@@ -4,18 +4,25 @@ import { cn } from "@/lib/utils";
 import type { CodeReviewDescriptor } from "@/lib/a2ui-types";
 import { AlertTriangle, AlertCircle, Info, Lightbulb } from "lucide-react";
 
-const SEVERITY_CONFIG = {
+const SEVERITY_CONFIG: Record<string, { icon: typeof AlertCircle; color: string; bg: string }> = {
   error: { icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10 border-red-500/30" },
+  critical: { icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10 border-red-500/30" },
+  high: { icon: AlertCircle, color: "text-red-400", bg: "bg-red-500/10 border-red-500/30" },
   warning: { icon: AlertTriangle, color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/30" },
+  medium: { icon: AlertTriangle, color: "text-amber-400", bg: "bg-amber-500/10 border-amber-500/30" },
   suggestion: { icon: Lightbulb, color: "text-blue-400", bg: "bg-blue-500/10 border-blue-500/30" },
+  low: { icon: Lightbulb, color: "text-blue-400", bg: "bg-blue-500/10 border-blue-500/30" },
   info: { icon: Info, color: "text-slate-400", bg: "bg-slate-500/10 border-slate-500/30" },
 };
 
-const RISK_CONFIG = {
+const DEFAULT_SEVERITY = SEVERITY_CONFIG.info;
+
+const RISK_CONFIG: Record<string, string> = {
   low: "text-emerald-400 bg-emerald-500/10 border-emerald-500/30",
   medium: "text-yellow-400 bg-yellow-500/10 border-yellow-500/30",
   high: "text-orange-400 bg-orange-500/10 border-orange-500/30",
   critical: "text-red-400 bg-red-500/10 border-red-500/30",
+  error: "text-red-400 bg-red-500/10 border-red-500/30",
 };
 
 export default function CodeReviewPanel({ descriptor }: { descriptor: CodeReviewDescriptor }) {
@@ -34,7 +41,7 @@ export default function CodeReviewPanel({ descriptor }: { descriptor: CodeReview
         <span
           className={cn(
             "px-3 py-1 rounded-full border text-xs font-bold uppercase tracking-wide",
-            RISK_CONFIG[riskLevel]
+            RISK_CONFIG[riskLevel] ?? RISK_CONFIG.medium
           )}
         >
           {riskLevel} risk
@@ -92,11 +99,11 @@ export default function CodeReviewPanel({ descriptor }: { descriptor: CodeReview
                         <div
                           className={cn(
                             "w-4 h-4 rounded-full flex items-center justify-center",
-                            SEVERITY_CONFIG[comment.severity].bg
+                            (SEVERITY_CONFIG[comment.severity] ?? DEFAULT_SEVERITY).bg
                           )}
                           title={comment.message}
                         >
-                          <span className={cn("text-[8px]", SEVERITY_CONFIG[comment.severity].color)}>!</span>
+                          <span className={cn("text-[8px]", (SEVERITY_CONFIG[comment.severity] ?? DEFAULT_SEVERITY).color)}>!</span>
                         </div>
                       </td>
                     )}
@@ -115,7 +122,7 @@ export default function CodeReviewPanel({ descriptor }: { descriptor: CodeReview
             {comments.length} Review Comments
           </p>
           {comments.map((comment) => {
-            const config = SEVERITY_CONFIG[comment.severity];
+            const config = SEVERITY_CONFIG[comment.severity] ?? DEFAULT_SEVERITY;
             const Icon = config.icon;
             return (
               <div
